@@ -1,30 +1,33 @@
 # ROUTIQ
 ### Route Optimization and Urban Transit Intelligence Quotient
 
-> 🚧 **Active Build** — This project is being built incrementally over 8 weeks. The architecture is designed, the repo is live, and components are being added week by week. This README reflects the full intended system — not everything listed here exists yet.
+> 🚧 **Active Build** — Being built incrementally during a self-directed engineering break (May–July 2026). This README reflects what is actually being built right now — not a future vision document.
 
-ROUTIQ will be an intelligent multi-modal routing engine built for Thane, Maharashtra. It will find optimal routes across walking, auto-rickshaw, bus, and rail — with dynamic edge weights driven by a self-learning traffic inference layer and an XGBoost route scorer. No third-party traffic API at query time. Every routing decision will run on its own data.
-
----
-
-## What This Will Do Differently from Google Maps
-
-Google Maps calls someone else's traffic API and wraps it. ROUTIQ will build its own traffic intelligence from the ground up — logging every query, learning time-based congestion patterns from real usage data, and scoring routes with a trained ML model. The traffic layer will start rule-based and gradually replace itself with its own model as data accumulates.
+ROUTIQ is an intelligent route scoring engine for Thane, Maharashtra. Given a start and end point, it scores candidate routes across walking, auto-rickshaw, and bus transport modes using a trained XGBoost model. The ML layer is the product — not a wrapper around someone else's API.
 
 ---
 
-## Planned Architecture
+## What This Does
+
+- Generates candidate routes across Thane's real road network (455 named roads, 6,632 nodes, 15,054 edges from OpenStreetMap)
+- Scores each route 0–100 using an XGBoost model trained on features like mode switches, distance ratio, time of day, and congestion
+- Displays top routes with scores and feature breakdown via a Streamlit interface
+- Passively collects real Thane traffic data in the background via TomTom Traffic Flow API for future model retraining and RL agent training
+
+---
+
+## Architecture
 
 ```
-OSM Data → PostgreSQL (PostGIS)
-              ↓
-        Graph Engine (Dijkstra / A*)
-              ↓
-   Traffic Layer (rule-based → XGBoost → RL)
-              ↓
-        FastAPI Backend
-              ↓
-     Leaflet.js Frontend (Thane map)
+OSM Data (OSMnx)
+      ↓
+SQLite Database (nodes, edges, traffic_observations, query_logs)
+      ↓
+Synthetic Route Dataset (generated from real graph)
+      ↓
+XGBoost Route Scorer (trained, evaluated, explained)
+      ↓
+Streamlit UI (select nodes → scores appear)
 ```
 
 ---
@@ -33,70 +36,98 @@ OSM Data → PostgreSQL (PostGIS)
 
 | Component | Status |
 |---|---|
-| Dijkstra + A* routing engine | Planned — Week 1 |
-| Multi-modal graph (walk, auto, bus, rail) | Planned — Week 1 |
-| FastAPI backend + PostgreSQL | Planned — Week 2 |
-| Leaflet.js map frontend | Planned — Week 3 |
-| Real OSM data for Thane | Planned — Week 4 |
-| XGBoost route scorer | Planned — Week 6 |
-| Self-learning traffic layer | Planned — Week 6 |
-| K-Means transport zone clustering | Planned — Week 7 |
-| Deployed to Railway + Vercel | Planned — Week 8 |
-| RL routing agent |  Post-semester |
+| Thane road graph (OSMnx) | ✅ Complete — 455 roads, 6,632 nodes, 15,054 edges |
+| SQLite database schema | 🔄 In progress — Week 1 |
+| Graph importer | 🔄 In progress — Week 1 |
+| Synthetic route dataset | Planned — Week 2 |
+| Feature engineering | Planned — Week 2–3 |
+| XGBoost route scorer | Planned — Week 3–4 |
+| Streamlit UI | Planned — Week 4–5 |
+| TomTom traffic pipeline | Planned — Week 5 |
+| Model explainability (SHAP) | Planned — Week 5 |
+| Interview documentation | Planned — Week 5–6 |
+| RL routing agent | Phase 2 — post-semester |
 
 ---
 
-## Planned Components
-
-**Routing Engine** — Dijkstra and A* will be implemented from scratch. Multi-modal graph with walk, auto, bus, and Central Railway edges. Weight formula will be tunable by time, cost, or switches.
-
-**Self-Learning Traffic Layer** — Every route query will log timestamp and segments to PostgreSQL. A gradient boosting model will train on this data to predict per-segment slowdown factors by hour and day. Cold start will use rule-based peak-hour multipliers (7–10am, 5–8pm). No external traffic API will be called at request time.
-
-**XGBoost Route Scorer** — Will be trained on 500+ route samples. Features will include mode switches, distance ratio, bus segment ratio, hour of day, day of week, peak hour flag, segment slowdown factor, and historical average travel time. Will return a 0–100 smart score per route.
-
-**FastAPI Backend** — REST endpoints for routing, scoring, traffic status, zone clusters, and nearest-node lookup. PostgreSQL with PostGIS for spatial queries. Route caching to avoid recomputation.
-
-**Leaflet.js Frontend** — Full-screen Thane map with click-to-set start/end, animated segment-by-segment route drawing colour-coded by transport mode, transport switch cards, top-3 route comparison panel, ML score badge, and K-Means zone overlays.
-
----
-
-## Planned Tech Stack
+## Tech Stack
 
 | Layer | Tools |
 |---|---|
-| Routing Engine | Python, NetworkX, OSMnx |
-| ML / Scoring | XGBoost, scikit-learn, pandas |
-| Backend | FastAPI, SQLAlchemy, PostgreSQL + PostGIS |
-| Frontend | Leaflet.js, Vanilla JS |
-| Deploy | Railway (backend), Vercel (frontend) |
+| Road Network | OSMnx, OpenStreetMap |
+| Data Storage | SQLite |
+| ML / Scoring | XGBoost, scikit-learn, pandas, numpy |
+| Explainability | SHAP |
+| UI | Streamlit |
+| Traffic Collection | TomTom Traffic Flow API |
+| Visualisation | Matplotlib, Seaborn |
 
 ---
 
-## Planned API Endpoints
+## Dataset
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/route` | Returns optimal route between two nodes |
-| POST | `/routes` | Returns top 3 routes ranked by ML score |
-| POST | `/score-route` | Returns XGBoost smart score for a route |
-| GET | `/nodes` | All graph nodes with name and coordinates |
-| GET | `/nearest-node` | Snap a lat/lng click to nearest graph node |
-| GET | `/traffic-status` | Current peak hour status and slowdown factor |
-| GET | `/zones` | K-Means cluster zone polygons as GeoJSON |
-| GET | `/health` | Service health check |
+The route scoring model is trained on a synthetic dataset generated from Thane's real road graph:
 
----
-
-## Future: Reinforcement Learning Routing Agent
-
-The planned RL layer will turn the routing system into an agent that learns from outcomes rather than just computing them. Built on Deep Q-Network (DQN) where state = current node + traffic conditions and action = which adjacent node to traverse next. If a suggested route consistently underperforms, the agent will self-correct over time. The foundation is being laid now through query logging and the traffic inference pipeline. Formal implementation is planned post-semester after completing CS234 (Reinforcement Learning) coursework.
+| Feature | Description |
+|---|---|
+| `distance_m` | Total route distance in metres |
+| `num_mode_switches` | Number of transport mode changes |
+| `bus_ratio` | Fraction of route on bus segments |
+| `auto_ratio` | Fraction of route on auto segments |
+| `walk_ratio` | Fraction of route on walk segments |
+| `hour_of_day` | Hour of query (0–23) |
+| `day_of_week` | Day of query (0=Mon, 6=Sun) |
+| `is_peak_hour` | 1 if hour in [7,8,9,17,18,19,20] |
+| `road_type_encoded` | Primary / secondary / residential |
+| `score` | Rule-based label (0–100) — training target |
 
 ---
 
-## Data Strategy
+## Traffic Data Collection Pipeline
 
-Traffic data will be seeded via a background job pulling from TomTom/HERE into PostgreSQL — never called at query time. As real usage data accumulates, the XGBoost model will progressively replace the API dependency. By year two, the RL agent is intended to be self-sufficient on query logs alone. The API makes itself redundant. That is the design.
+Real Thane traffic data is being collected passively via TomTom Traffic Flow API:
+
+- **455 roads** split across **5 API keys** (91 roads per key)
+- **Hourly collection** — 24 readings per road per day
+- **~3.98 million rows/year** of observed speed, travel time, and congestion data
+- Stored in SQLite `traffic_observations` table
+- Running 24/7 on Oracle Cloud Always Free VM
+- This dataset feeds Phase 2 RL agent training
 
 ---
 
-*Road network data © OpenStreetMap contributors. Being built during a self-directed 8-week engineering sprint.*
+## Phase 2 — Reinforcement Learning Routing Agent
+
+The planned RL layer replaces static Dijkstra with an agent that learns from real routing outcomes.
+
+- **Algorithm:** Deep Q-Network (DQN)
+- **State:** current node + hour of day + observed edge congestion
+- **Action:** which adjacent node to move to next
+- **Reward:** positive if route faster than free-flow baseline, negative if heavily congested
+- **Training data:** `traffic_observations` + `query_logs` accumulated over 6–12 months
+
+Will not be attempted until after semester 2 exams and after completing CS234 (Reinforcement Learning) formally.
+
+---
+
+## Why Not Google Maps
+
+Google Maps calls a third-party traffic API at query time — the intelligence lives elsewhere. ROUTIQ builds its own traffic observations from the ground up. Every routing decision runs on data this system collected itself. The traffic layer starts rule-based, becomes XGBoost, and eventually becomes a self-correcting RL agent. The external API makes itself redundant over time.
+
+---
+
+## Road Network
+
+```
+Bounding Box: 72.9380°E – 73.0550°E, 19.1600°N – 19.2500°N
+Nodes:        6,632
+Edges:        15,054
+Named Roads:  455
+Network Type: Drive
+Source:       OpenStreetMap via OSMnx
+```
+
+---
+
+*Road network data © OpenStreetMap contributors.*
+*Built during a self-directed engineering break, May–July 2026.*

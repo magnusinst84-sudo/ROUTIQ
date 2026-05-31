@@ -1,7 +1,7 @@
 # ROUTIQ
 ### Route Optimization and Urban Transit Intelligence Quotient
 
-> 🚧 **Active Build** — Being built incrementally during a self-directed engineering break (May–July 2026). This README reflects what is actually being built right now — not a future vision document.
+> Active Build — Being built incrementally during a self-directed engineering break (May-July 2026). This README reflects what is actually being built right now — not a future vision document.
 
 ROUTIQ is an intelligent route scoring engine for Thane, Maharashtra. Given a start and end point, it scores candidate routes across walking, auto-rickshaw, and bus transport modes using a trained XGBoost model. The ML layer is the product — not a wrapper around someone else's API.
 
@@ -9,43 +9,42 @@ ROUTIQ is an intelligent route scoring engine for Thane, Maharashtra. Given a st
 
 ## What This Does
 
-- Generates candidate routes across Thane's real road network (455 named roads, 6,632 nodes, 15,054 edges from OpenStreetMap)
-- Scores each route 0–100 using an XGBoost model trained on features like mode switches, distance ratio, time of day, and congestion
+- Generates candidate routes across Thane's real road network (480 named roads, 7,310 nodes, 16,469 edges from OpenStreetMap)
+- Scores each route 0-100 using an XGBoost model trained on features like mode switches, distance ratio, time of day, and congestion
 - Displays top routes with scores and feature breakdown via a Streamlit interface
 - Passively collects real Thane traffic data in the background via TomTom Traffic Flow API for future model retraining and RL agent training
 
 ---
 
 ## Architecture
-
 ```
 OSM Data (OSMnx)
-      ↓
-SQLite Database (nodes, edges, traffic_observations, query_logs)
-      ↓
+      |
+SQLite Database (nodes, edges, road_list, traffic_observations, query_logs, collection_log)
+      |
 Synthetic Route Dataset (generated from real graph)
-      ↓
+      |
 XGBoost Route Scorer (trained, evaluated, explained)
-      ↓
-Streamlit UI (select nodes → scores appear)
+      |
+Streamlit UI (select nodes, scores appear)
 ```
-
 ---
 
 ## Build Status
 
 | Component | Status |
 |---|---|
-| Thane road graph (OSMnx) | ✅ Complete — 455 roads, 6,632 nodes, 15,054 edges |
-| SQLite database schema | 🔄 In progress — Week 1 |
-| Graph importer | 🔄 In progress — Week 1 |
+| Thane road graph (OSMnx) | Complete — 480 roads, 7,310 nodes, 16,469 edges |
+| SQLite database schema | Complete — 6 tables |
+| Graph importer | Complete — 7,310 nodes, 16,469 edges imported |
+| Road list builder | Complete — 480 roads assigned to 6 API key groups |
+| TomTom traffic pipeline | Complete — collecting 11,520 observations/day |
 | Synthetic route dataset | Planned — Week 2 |
-| Feature engineering | Planned — Week 2–3 |
-| XGBoost route scorer | Planned — Week 3–4 |
-| Streamlit UI | Planned — Week 4–5 |
-| TomTom traffic pipeline | Planned — Week 5 |
+| Feature engineering | Planned — Week 2-3 |
+| XGBoost route scorer | Planned — Week 3-4 |
+| Streamlit UI | Planned — Week 4-5 |
 | Model explainability (SHAP) | Planned — Week 5 |
-| Interview documentation | Planned — Week 5–6 |
+| Interview documentation | Planned — Week 5-6 |
 | RL routing agent | Phase 2 — post-semester |
 
 ---
@@ -75,11 +74,11 @@ The route scoring model is trained on a synthetic dataset generated from Thane's
 | `bus_ratio` | Fraction of route on bus segments |
 | `auto_ratio` | Fraction of route on auto segments |
 | `walk_ratio` | Fraction of route on walk segments |
-| `hour_of_day` | Hour of query (0–23) |
+| `hour_of_day` | Hour of query (0-23) |
 | `day_of_week` | Day of query (0=Mon, 6=Sun) |
-| `is_peak_hour` | 1 if hour in [7,8,9,17,18,19,20] |
+| `is_peak_hour` | 1 if hour in [7,8,9,17,18,19,20,21] |
 | `road_type_encoded` | Primary / secondary / residential |
-| `score` | Rule-based label (0–100) — training target |
+| `score` | Rule-based label (0-100) — training target |
 
 ---
 
@@ -87,11 +86,12 @@ The route scoring model is trained on a synthetic dataset generated from Thane's
 
 Real Thane traffic data is being collected passively via TomTom Traffic Flow API:
 
-- **455 roads** split across **5 API keys** (91 roads per key)
-- **Hourly collection** — 24 readings per road per day
-- **~3.98 million rows/year** of observed speed, travel time, and congestion data
+- 480 roads split across 6 API keys (80 roads per key)
+- Hourly collection — 24 readings per road per day
+- ~4.2 million rows/year of observed speed, travel time, and congestion data
 - Stored in SQLite `traffic_observations` table
-- Running 24/7 on Oracle Cloud Always Free VM
+- Pipeline operational as of 31 May 2026
+- Groups fire at :00, :05, :10, :15, :20, :25 each hour
 - This dataset feeds Phase 2 RL agent training
 
 ---
@@ -100,11 +100,11 @@ Real Thane traffic data is being collected passively via TomTom Traffic Flow API
 
 The planned RL layer replaces static Dijkstra with an agent that learns from real routing outcomes.
 
-- **Algorithm:** Deep Q-Network (DQN)
-- **State:** current node + hour of day + observed edge congestion
-- **Action:** which adjacent node to move to next
-- **Reward:** positive if route faster than free-flow baseline, negative if heavily congested
-- **Training data:** `traffic_observations` + `query_logs` accumulated over 6–12 months
+- Algorithm: Deep Q-Network (DQN)
+- State: current node + hour of day + observed edge congestion
+- Action: which adjacent node to move to next
+- Reward: positive if route faster than free-flow baseline, negative if heavily congested
+- Training data: `traffic_observations` and `query_logs` accumulated over 6-12 months
 
 Will not be attempted until after semester 2 exams and after completing CS234 (Reinforcement Learning) formally.
 
@@ -119,10 +119,10 @@ Google Maps calls a third-party traffic API at query time — the intelligence l
 ## Road Network
 
 ```
-Bounding Box: 72.9380°E – 73.0550°E, 19.1600°N – 19.2500°N
-Nodes:        6,632
-Edges:        15,054
-Named Roads:  455
+Bounding Box: 72.9380 E - 73.0550 E, 19.1600 N - 19.2500 N
+Nodes:        7,310
+Edges:        16,469
+Named Roads:  480
 Network Type: Drive
 Source:       OpenStreetMap via OSMnx
 ```
@@ -130,4 +130,3 @@ Source:       OpenStreetMap via OSMnx
 ---
 
 *Road network data © OpenStreetMap contributors.*
-*Built during a self-directed engineering break, May–July 2026.*

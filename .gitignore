@@ -4,4 +4,5 @@ __pycache__/
 *.pkl
 *.db
 *.csv
-apikeys.mdcache/ 
+apikeys.md
+cache/ 

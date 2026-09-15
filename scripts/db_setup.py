@@ -1,7 +1,6 @@
-# db_setup.py - run once to create tables on database
 import sqlite3
 
-DB = 'routiq_traffic.db'
+DB = 'routiq_chennai.db' 
 conn = sqlite3.connect(DB)
 c = conn.cursor()
 
@@ -78,4 +77,5 @@ c.execute('''CREATE TABLE IF NOT EXISTS query_logs (
 ''')
 conn.commit()
 conn.close()
-print('Database created: routiq_traffic.db')
+print(f'Database created: {DB}')
+#print('Database created: routiq_traffic.db')

@@ -1,131 +1,164 @@
 # ROUTIQ
-### Route Optimization and Urban Transit Intelligence Quotient
+### Crime-Aware Navigation for Chennai
 
-> Active Build — Being built incrementally during a self-directed engineering break (May-July 2026). This README reflects what is actually being built right now — not a future vision document.
+**Status:** Active build — year-round Innovative Design Project (Aug 2026 – Apr 2027), 3-person team.
 
-ROUTIQ is an intelligent route scoring engine for Thane, Maharashtra. Given a start and end point, it scores candidate routes across walking, auto-rickshaw, and bus transport modes using a trained XGBoost model. The ML layer is the product — not a wrapper around someone else's API.
+ROUTIQ is a crime-aware navigation system for Chennai, Tamil Nadu, that scores urban routes on live traffic conditions **and** a locality-level safety signal, instead of optimizing purely for speed or distance. It turns unstructured crime reporting (news, police reports) and official crime statistics into a structured, queryable safety layer, then feeds that layer into a routing engine so users can choose paths that are informed, not just fast.
 
----
-
-## What This Does
-
-- Generates candidate routes across Thane's real road network (480 named roads, 7,310 nodes, 16,469 edges from OpenStreetMap)
-- Scores each route 0-100 using an XGBoost model trained on features like mode switches, distance ratio, time of day, and congestion
-- Displays top routes with scores and feature breakdown via a Streamlit interface
-- Passively collects real Thane traffic data in the background via TomTom Traffic Flow API for future model retraining and RL agent training
+The system extracts incident locations from text — including informal references like "near T. Nagar" — geocodes them, aggregates them at locality level, and combines them with an official-statistics baseline to produce a risk score per area. That score becomes a routing cost so the engine can rank fastest vs. safer paths for the same trip.
 
 ---
 
-## Architecture
+## Problem Statement
+
+Navigation apps optimize for speed and distance and never factor in safety. Crime information exists constantly in the public domain — news articles, police press releases, FIR reports — but stays scattered as unstructured text with no link back to routing. A person walking or driving through an area has no way to know a route passes through a locality with a recent spike in reported incidents, even when that information is already published somewhere.
+
+---
+
+## Goals
+
+- Convert unstructured crime reporting + official crime statistics into a structured, geocoded, locality-level risk score
+- Feed that risk score into route scoring as an additional edge-weight signal alongside traffic
+- Give users a choice between fastest route and safety-weighted route for the same trip
+- Surface *why* an area is scored as higher risk (recent reported incidents), not just a red zone with no explanation
+
+## Non-Goals
+
+- Live SOS / community alert notifications
+- Community-submitted safety ratings
+- Predicting or forecasting crime — this system reports and aggregates *past reported incidents*, not predictive policing
+- Live/turn-by-turn navigation — no moving position marker, GPS tracking, or continuous recalculation during a trip
+
+---
+
+## System Pipeline
+
 ```
-OSM Data (OSMnx)
-      |
-SQLite Database (nodes, edges, road_list, traffic_observations, query_logs, collection_log)
-      |
-Synthetic Route Dataset (generated from real graph)
-      |
-XGBoost Route Scorer (trained, evaluated, explained)
-      |
-Streamlit UI (select nodes, scores appear)
+News articles / police reports / official crime statistics
+        ↓
+NLP location extraction (NER) — pulls out place mentions, incl. informal ones
+        ↓
+Geocoding — jurisdiction-name match (primary) → landmark gazetteer → free-text locality (fallback)
+        ↓
+Area-level aggregation — grouped by locality, not exact points
+        ↓
+Risk scoring — official-stats baseline + news-derived recency/trend overlay,
+                weighted by severity + recency + time-of-day
+        ↓
+   ┌────────────────────┬─────────────────────────┐
+   ↓                                               ↓
+Map visualization                          Route scoring layer
+(choropleth by locality risk)              (edge weights into ROUTIQ routing graph)
 ```
+
+Risk scoring is two-layer by design: an official-statistics **baseline** (slower-updating, not shaped by media coverage) and a news-derived **overlay** used only as a recency/trend adjustment on top of it — never the sole signal. Single-source, news-only scoring was considered and rejected, since it reflects media attention rather than actual crime rate.
+
+---
+
+## Core Features
+
+| Feature | Description |
+|---|---|
+| Crime-aware risk layer | Locality-level risk scores from the two-layer baseline + overlay model |
+| Crime heatmap | Choropleth map shaded by relative area risk |
+| Safe vs. Fast route toggle | Two route options per trip — distance/time-optimal vs. weighted against high-risk areas |
+| Time-of-day awareness | Same route/area scored differently at night vs. day |
+| Incident transparency | Flagged routes/areas show the specific recent reported incidents behind the score |
+| Nearby police stations | Plotted as reference points on the map |
+| Streetlighting-aware weighting | OSM lighting tags / nightlight satellite proxy — **data availability for Chennai unverified, not yet built** |
+
+---
+
+## Routing Integration
+
+```
+edge_risk = spatial_join(edge_midpoint, locality_risk_polygons)
+edge_cost = travel_time × (1 + α × edge_risk)
+```
+
+`α` is the safety-sensitivity weight behind the Fastest/Cautious toggle. `travel_time` comes from a traffic-adjusted travel-time model (live TomTom reading → spatial proxy from a nearby polled road of the same class → static class-based estimate, in that order), not a flat pre-traffic distance value — see `model-planning-doc.md`.
+
+The scoring model (XGBoost, Phase 1) predicts the risk/cost value used as an edge weight — it does not perform routing itself. Path-finding is a separate graph search (Dijkstra) over the road graph.
+
+---
+
+## Role Split
+
+| Lane | Owner | Scope |
+|---|---|---|
+| Lane 1 | Tanmay | AI / Data / NLP + overall architecture — traffic pipeline, crime ingestion, NLP extraction, geocoding, risk scoring, travel-time model |
+| Lane 2 | Teammate 1 | Frontend / Maps / UI — map rendering, route display, incident transparency UI, supporting layers |
+| Lane 3 | Teammate 2 | Backend / Platform / Database — schema, API layer, routing engine hosting (TBD with Lane 1) |
+
 ---
 
 ## Build Status
 
 | Component | Status |
 |---|---|
-| Thane road graph (OSMnx) | Complete — 480 roads, 7,310 nodes, 16,469 edges |
-| SQLite database schema | Complete — 6 tables |
-| Graph importer | Complete — 7,310 nodes, 16,469 edges imported |
-| Road list builder | Complete — 480 roads assigned to 6 API key groups |
-| TomTom traffic pipeline | Complete — collecting 11,520 observations/day |
-| Synthetic route dataset | Planned — Week 2 |
-| Feature engineering | Planned — Week 2-3 |
-| XGBoost route scorer | Planned — Week 3-4 |
-| Streamlit UI | Planned — Week 4-5 |
-| Model explainability (SHAP) | Planned — Week 5 |
-| Interview documentation | Planned — Week 5-6 |
-| RL routing agent | Phase 2 — post-semester |
+| Chennai road graph (OSMnx) | **Complete, verified** — 141,387 nodes, ~350,700 edges, full drivable network |
+| Traffic collection pipeline | **Complete, verified** — 1,000 roads polled hourly across 10 API keys, all keys individually tested, 2,400 requests/day/key |
+| NLP crime extraction + geocoding validation gate | **Not started** — hard blocker (TRD Section 5) for everything below this line |
+| Risk scoring (XGBoost) | Not started — depends on the gate above |
+| Traffic-adjusted travel-time model | Not started — designed in `model-planning-doc.md` |
+| Routing engine (Dijkstra) | Not started — hosting lane undecided |
+| Backend API / schema | Not started — designed in `backend_schema.md` |
+| Frontend (search, map, route display) | Not started — designed in `app_flow.md`, `ui_ux_design_brief.md` |
+| RL routing agent | Explicitly deferred — not budgeted for this build cycle |
 
 ---
 
-## Tech Stack
+## Tech Direction
 
-| Layer | Tools |
+| Layer | Choice |
 |---|---|
-| Road Network | OSMnx, OpenStreetMap |
-| Data Storage | SQLite |
-| ML / Scoring | XGBoost, scikit-learn, pandas, numpy |
-| Explainability | SHAP |
-| UI | Streamlit |
+| Backend | Python (FastAPI) |
+| NLP extraction | spaCy or LLM-based structured extraction |
+| Geocoding | OSM Nominatim or Google Geocoding API |
+| Mapping | Leaflet / Mapbox GL, choropleth by locality |
+| Road graph / routing | OSMnx-based graph for Chennai — built and verified |
+| Scoring model | XGBoost |
+| Storage | PostGIS (planned) |
 | Traffic Collection | TomTom Traffic Flow API |
-| Visualisation | Matplotlib, Seaborn |
 
 ---
 
-## Dataset
-
-The route scoring model is trained on a synthetic dataset generated from Thane's real road graph:
-
-| Feature | Description |
-|---|---|
-| `distance_m` | Total route distance in metres |
-| `num_mode_switches` | Number of transport mode changes |
-| `bus_ratio` | Fraction of route on bus segments |
-| `auto_ratio` | Fraction of route on auto segments |
-| `walk_ratio` | Fraction of route on walk segments |
-| `hour_of_day` | Hour of query (0-23) |
-| `day_of_week` | Day of query (0=Mon, 6=Sun) |
-| `is_peak_hour` | 1 if hour in [7,8,9,17,18,19,20,21] |
-| `road_type_encoded` | Primary / secondary / residential |
-| `score` | Rule-based label (0-100) — training target |
-
----
-
-## Traffic Data Collection Pipeline
-
-Real Thane traffic data is being collected passively via TomTom Traffic Flow API:
-
-- 480 roads split across 6 API keys (80 roads per key)
-- Hourly collection — 24 readings per road per day
-- ~4.2 million rows/year of observed speed, travel time, and congestion data
-- Stored in SQLite `traffic_observations` table
-- Pipeline operational as of 31 May 2026
-- Groups fire at :00, :05, :10, :15, :20, :25 each hour
-- This dataset feeds Phase 2 RL agent training
-
----
-
-## Phase 2 — Reinforcement Learning Routing Agent
-
-The planned RL layer replaces static Dijkstra with an agent that learns from real routing outcomes.
-
-- Algorithm: Deep Q-Network (DQN)
-- State: current node + hour of day + observed edge congestion
-- Action: which adjacent node to move to next
-- Reward: positive if route faster than free-flow baseline, negative if heavily congested
-- Training data: `traffic_observations` and `query_logs` accumulated over 6-12 months
-
-Will not be attempted until after semester 2 exams and after completing CS234 (Reinforcement Learning) formally.
-
----
-
-## Why Not Google Maps
-
-Google Maps calls a third-party traffic API at query time — the intelligence lives elsewhere. ROUTIQ builds its own traffic observations from the ground up. Every routing decision runs on data this system collected itself. The traffic layer starts rule-based, becomes XGBoost, and eventually becomes a self-correcting RL agent. The external API makes itself redundant over time.
-
----
-
-## Road Network
+## Traffic Data Collection — Verified Numbers
 
 ```
-Bounding Box: 72.9380 E - 73.0550 E, 19.1600 N - 19.2500 N
-Nodes:        7,310
-Edges:        16,469
-Named Roads:  480
-Network Type: Drive
+Bounding Box: 80.05 E - 80.32 E, 12.83 N - 13.24 N
+Nodes:        141,387
+Edges:        ~350,700
+Named Roads:  8,223 total
+Live-Polled:  1,000 roads (10 API keys, 100/key, prioritized arterials-first)
+Requests/Day: 2,400 per key (under TomTom's 2,500 free-tier limit)
+Network Type: Drive (full network, no road-class filtering)
 Source:       OpenStreetMap via OSMnx
 ```
+
+The remaining ~7,223 roads stay in the routing graph without a live reading — they resolve through a spatial-proxy tier (nearest polled road of the same class within 1.5km), then a static class-based estimate, per `model-planning-doc.md`.
+
+---
+
+## What Makes This Different
+
+Most existing crime-map tools rely on pre-defined or manually curated crime zones. The differentiator is the extraction layer: turning live, informal, real-world text into structured geographic data automatically, rather than relying on a static dataset. Jurisdiction-name matching is prioritized first in geocoding because police jurisdiction names map to fixed, official GIS boundaries, unlike landmarks or informal locality references.
+
+---
+
+## Known Risks
+
+1. **Geocoding accuracy unvalidated** — hand-label ~50 Chennai articles, measure accurate-geocode rate; below ~70% requires rework before downstream layers are built
+2. **Official baseline data reliability unverified** for Chennai specifically
+3. **Streetlighting data availability unverified** — do not build until checked
+4. **Feedback-loop risk** — flagging an area high-risk may suppress foot traffic/investment, reinforcing the score; incident transparency is a partial mitigation
+5. **Official data undercounts too**, particularly in lower-income or less-policed areas
+
+---
+
+## Explicit Framing Commitment
+
+This tool is intended to inform, not stigmatize. Any public-facing presentation of risk scores shows the underlying reported incidents driving a score, avoids permanent-sounding labels for areas, and states clearly that scores reflect **reported** incidents, not a verified or complete measure of actual danger.
 
 ---
 

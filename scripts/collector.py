@@ -2,21 +2,18 @@
 
 import requests,sqlite3,json,time,sys
 from datetime import datetime
-from dotenv import load_dotenv 
+from dotenv import load_dotenv
 import os
+from chennai_config import N_KEYS
 
 load_dotenv()
-KEYS={
-    1:os.getenv('TOMTOM_KEY_1'),
-    2:os.getenv('TOMTOM_KEY_2'),
-    3:os.getenv('TOMTOM_KEY_3'),
-    4:os.getenv('TOMTOM_KEY_4'),
-    5:os.getenv('TOMTOM_KEY_5'),
-    6:os.getenv('TOMTOM_KEY_6')
-}
+
+# Needs TOMTOM_KEY_1 through TOMTOM_KEY_{N_KEYS} in .env — a missing key
+# for a group prints "No key for group X" and collects nothing for it.
+KEYS = {i: os.getenv(f'TOMTOM_KEY_{i}') for i in range(1, N_KEYS + 1)}
 
 PEAK_HOURS = {7,8,9,17,18,19,20,21}
-DB = 'routiq_traffic.db'
+DB = 'routiq_chennai.db'
 BASE_URL= 'https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json'
 
 
@@ -37,7 +34,7 @@ def run_collection(group_num):
         return 
     conn=sqlite3.connect(DB)
     c=conn.cursor()
-     # Query from road_list — 80 named roads per group
+     # Query from road_list — however many roads build_road_list.py assigned to this group
     c.execute('''SELECT id, road_name, lat, lng
                  FROM road_list
                  WHERE api_key_group=?''',
@@ -91,5 +88,3 @@ def run_collection(group_num):
 if __name__=='__main__':
     group=int(sys.argv[1]) if len(sys.argv)>1 else 1  
     run_collection(group)
-
-

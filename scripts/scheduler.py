@@ -1,11 +1,19 @@
 #scheduler.py - automates the run of keys
-import subprocess ,time,schedule
+import subprocess ,time,schedule,sys,os
 from datetime import datetime
 from chennai_config import N_KEYS
 
+# Cross-platform: os.path.join builds the right separator for whatever OS
+# this runs on (was hardcoded 'scripts\\collector.py' — Windows-only,
+# would silently fail to find the file on a Linux VM). sys.executable
+# uses whichever Python interpreter is currently running this script,
+# instead of assuming a bare 'python' command exists on PATH (Linux
+# often only has 'python3').
+COLLECTOR_PATH = os.path.join('scripts', 'collector.py')
+
 def run_group(group_num):
     print(f'--- Group{group_num} : {datetime.now().strftime("%Y-%m-%d %H:%M")}---')
-    subprocess.run(['python','scripts\\collector.py',str(group_num)])
+    subprocess.run([sys.executable, COLLECTOR_PATH, str(group_num)])
     print(f'Group {group_num} complete')
 
 # Stagger N_KEYS groups evenly across the hour so they don't all fire at

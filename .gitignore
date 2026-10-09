@@ -6,3 +6,5 @@ __pycache__/
 *.csv
 apikeys.md
 cache/ 
+node_modules
+dist 

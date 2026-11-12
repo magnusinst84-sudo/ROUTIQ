@@ -1,59 +1,58 @@
-# build_road_list.py — run once after graph_importer.py
 import sqlite3
-from chennai_config import N_KEYS, MAX_POLL_ROADS, ROAD_TYPE_PRIORITY, MAX_ROADS_BEFORE_BUDGET_BREACH
+import sys
+import chennai_config as cfg
 
-DB = 'routiq_chennai.db'
+REBUILD = '--rebuild' in sys.argv
 
-conn = sqlite3.connect(DB)
+conn = sqlite3.connect(cfg.DB_PATH)
 c = conn.cursor()
 
-c.execute('''SELECT road_name, tomtom_query_lat, tomtom_query_lng, road_type, length_m
+c.execute('SELECT COUNT(*) FROM road_list')
+existing = c.fetchone()[0]
+if existing:
+    if not REBUILD:
+        sys.exit(f'road_list already has {existing} rows. Re-run with --rebuild to replace it '
+                 f'(only safe before any traffic has been collected: rebuilding changes road ids).')
+    c.execute('SELECT COUNT(*) FROM traffic_observations')
+    if c.fetchone()[0]:
+        sys.exit('Refusing --rebuild: traffic_observations is not empty and references road ids.')
+    c.execute('DELETE FROM road_list')
+
+c.execute("""SELECT road_name, tomtom_query_lat, tomtom_query_lng, road_type, length_m
              FROM edges
              WHERE road_name IS NOT NULL AND road_name != 'Unnamed'
-             ORDER BY id''')
+             ORDER BY id""")
 
-# One representative coordinate per named road (first occurrence),
-# deduped by road NAME rather than OSM segment ID — a single long
-# arterial split across many segments shouldn't be able to eat dozens of
-# poll-list slots by itself.
+# One representative point per named road (first edge seen), deduped by road
+# name so one long arterial cannot take many poll slots.
 road_info = {}
-for road_name, lat, lng, road_type, length in c.fetchall():
-    if road_name not in road_info:
-        road_info[road_name] = {'lat': lat, 'lng': lng, 'road_type': road_type, 'total_length': 0.0}
-    road_info[road_name]['total_length'] += (length or 0)
+for name, lat, lng, road_type, length in c.fetchall():
+    if name not in road_info:
+        road_info[name] = {'lat': lat, 'lng': lng, 'road_type': road_type, 'total_length': 0.0}
+    road_info[name]['total_length'] += (length or 0)
 
 all_roads = list(road_info.items())
 print(f'Total named roads in graph: {len(all_roads)}')
 
-# Rank: road-class priority first (arterials before residential), then
-# total length within the same class — then cap at MAX_POLL_ROADS.
+# Arterials before residential; longer roads first within a class.
 def rank_key(item):
-    name, info = item
-    priority = ROAD_TYPE_PRIORITY.get(info['road_type'], 9)
-    return (priority, -info['total_length'])
+    _, info = item
+    return (cfg.ROAD_TYPE_PRIORITY.get(info['road_type'], 9), -info['total_length'])
 
-ranked_roads = sorted(all_roads, key=rank_key)
-roads = [(name, (info['lat'], info['lng'])) for name, info in ranked_roads[:MAX_POLL_ROADS]]
+selected = sorted(all_roads, key=rank_key)[:cfg.MAX_POLL_ROADS]
 
-if len(all_roads) > MAX_POLL_ROADS:
-    dropped = len(all_roads) - len(roads)
-    print(f'{dropped} roads excluded from live TomTom polling (kept in the routing graph, '
-          f'just not live-tracked — falls back through the spatial-proxy / static-fallback '
-          f'chain, see model-planning-doc.md) — prioritized arterials/longer roads over residential.')
-elif len(all_roads) > MAX_ROADS_BEFORE_BUDGET_BREACH:
-    print(f'NOTE: MAX_POLL_ROADS ({MAX_POLL_ROADS}) is set above the hard ceiling '
-          f'({MAX_ROADS_BEFORE_BUDGET_BREACH} at {N_KEYS} keys) — check your cap.')
-
-group_size = max(len(roads) // N_KEYS, 1)
-
-for i, (road_name, (lat, lng)) in enumerate(roads):
-    group = min((i // group_size) + 1, N_KEYS)
-    c.execute('''INSERT OR IGNORE INTO road_list
-                 (road_name, lat, lng, api_key_group)
-                 VALUES (?, ?, ?, ?)''',
-              (road_name, lat, lng, group))
+# Spread roads evenly: the first (n % N_KEYS) groups get one extra road.
+base, extra = divmod(len(selected), cfg.N_KEYS)
+sizes = [base + (1 if g < extra else 0) for g in range(cfg.N_KEYS)]
+idx = 0
+for g, size in enumerate(sizes, start=1):
+    for name, info in selected[idx:idx + size]:
+        c.execute('INSERT INTO road_list (road_name, lat, lng, api_key_group) VALUES (?,?,?,?)',
+                  (name, info['lat'], info['lng'], g))
+    idx += size
 
 conn.commit()
 conn.close()
-print(f'Road list built: {len(roads)} roads (of {len(all_roads)} total in the graph) assigned to {N_KEYS} groups for live polling.')
-print(f'Roughly {group_size} roads per group.')
+print(f'road_list built: {len(selected)} of {len(all_roads)} roads live-polled across {cfg.N_KEYS} groups '
+      f'({min(sizes)}-{max(sizes)} per group).')
+print(f'The other {len(all_roads) - len(selected)} roads stay in the routing graph without a live reading.')

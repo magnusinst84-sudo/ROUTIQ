@@ -97,7 +97,7 @@ The scoring model (XGBoost, Phase 1) predicts the risk/cost value used as an edg
 | Component | Status |
 |---|---|
 | Chennai road graph (OSMnx) | **Complete, verified** — 141,387 nodes, ~350,700 edges, full drivable network |
-| Traffic collection pipeline | **Complete, verified** — 1,000 roads polled hourly across 10 API keys, all keys individually tested, 2,400 requests/day/key |
+| Traffic collection pipeline | **Complete, verified** — 1,000 roads across 10 API keys, 3.8h interval per group, quota 20,000 requests/key/month. Rebuilt and tested against a simulated TomTom API; not yet run against the real API with the new code |
 | NLP crime extraction + geocoding validation gate | **Not started** — hard blocker (TRD Section 5) for everything below this line |
 | Risk scoring (XGBoost) | Not started — depends on the gate above |
 | Traffic-adjusted travel-time model | Not started — designed in `model-planning-doc.md` |
@@ -131,7 +131,7 @@ Nodes:        141,387
 Edges:        ~350,700
 Named Roads:  8,223 total
 Live-Polled:  1,000 roads (10 API keys, 100/key, prioritized arterials-first)
-Requests/Day: 2,400 per key (under TomTom's 2,500 free-tier limit)
+Requests:     19,579 per key in a 31-day month (TomTom quota: 20,000/key/month)
 Network Type: Drive (full network, no road-class filtering)
 Source:       OpenStreetMap via OSMnx
 ```

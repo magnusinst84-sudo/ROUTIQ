@@ -1,0 +1,16 @@
+[Unit]
+Description=ROUTIQ traffic collection scheduler
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/routiq
+ExecStart=/home/ubuntu/routiq/venv/bin/python scheduler.py
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=30
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

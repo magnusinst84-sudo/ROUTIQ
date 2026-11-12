@@ -2,8 +2,7 @@
 import sqlite3, json
 from datetime import datetime
 
-# UPDATED: was 'routiq_traffic.db' — reverted back in this copy, fixed again.
-DB = 'routiq_chennai.db'
+from chennai_config import DB_PATH as DB
 PEAK_HOURS = {7, 8, 9, 17, 18, 19, 20, 21}
 
 def log_query(start_node, end_node, route_nodes,

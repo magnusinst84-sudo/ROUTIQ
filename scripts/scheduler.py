@@ -1,32 +1,80 @@
-#scheduler.py - automates the run of keys
-import subprocess ,time,schedule,sys,os
-from datetime import datetime
-from chennai_config import N_KEYS
+import signal
+import sys
+import time
+from datetime import timedelta
 
-# Cross-platform: os.path.join builds the right separator for whatever OS
-# this runs on (was hardcoded 'scripts\\collector.py' — Windows-only,
-# would silently fail to find the file on a Linux VM). sys.executable
-# uses whichever Python interpreter is currently running this script,
-# instead of assuming a bare 'python' command exists on PATH (Linux
-# often only has 'python3').
-COLLECTOR_PATH = os.path.join('scripts', 'collector.py')
+import chennai_config as cfg
+from collector import IST, connect, last_actual_run, run_collection, to_iso, utc_now
 
-def run_group(group_num):
-    print(f'--- Group{group_num} : {datetime.now().strftime("%Y-%m-%d %H:%M")}---')
-    subprocess.run([sys.executable, COLLECTOR_PATH, str(group_num)])
-    print(f'Group {group_num} complete')
+INTERVAL = timedelta(hours=cfg.POLL_INTERVAL_HOURS)
+RETRY = timedelta(hours=cfg.RETRY_AFTER_ABORT_HOURS)
 
-# Stagger N_KEYS groups evenly across the hour so they don't all fire at
-# once. If N_KEYS doesn't divide 60 evenly, the last gap is slightly
-# uneven — fine, this only needs to keep groups from colliding, not hit
-# exact intervals.
-stagger_minutes = 60 // N_KEYS
-for group_num in range(1, N_KEYS + 1):
-    minute_mark = (group_num - 1) * stagger_minutes
-    schedule.every().hour.at(f':{minute_mark:02d}').do(run_group, group_num)
 
-print(f'Scheduler started. {N_KEYS} groups fire every {stagger_minutes} minutes, starting at :00.')
+def compute_schedule(conn, now):
+    """Next due time per group: last actual run + interval. Groups that have
+    never run start staggered so they don't all fire at once."""
+    due = {}
+    for g in range(1, cfg.N_KEYS + 1):
+        last = last_actual_run(conn, g)
+        if last is None:
+            due[g] = now + timedelta(minutes=cfg.STAGGER_MINUTES * (g - 1))
+        else:
+            due[g] = last + INTERVAL
+    return due
 
-while True:
-    schedule.run_pending()
-    time.sleep(30)
+
+def print_plan(due, now):
+    for g in sorted(due):
+        d = due[g]
+        label = 'due now' if d <= now else d.astimezone(IST).strftime('%Y-%m-%d %H:%M IST')
+        print(f'  group {g:2d}: {label}', flush=True)
+
+
+def mark_interrupted(conn, now):
+    cutoff = to_iso(now - timedelta(minutes=15))
+    conn.execute("UPDATE collection_log SET status='interrupted' "
+                 "WHERE status='running' AND run_at < ?", (cutoff,))
+    conn.commit()
+
+
+def main():
+    cfg.validate_budget()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+
+    conn = connect()
+    now = utc_now()
+    mark_interrupted(conn, now)
+    due = compute_schedule(conn, now)
+    conn.close()
+
+    print(f'Scheduler started: {cfg.N_KEYS} groups, {cfg.POLL_INTERVAL_HOURS}h interval '
+          f'(elapsed-time), projected {cfg.PROJECTED_REQUESTS_PER_KEY_MONTH} '
+          f'requests/key/31d of {cfg.TOMTOM_MONTHLY_LIMIT}.', flush=True)
+    print_plan(due, now)
+    if '--plan' in sys.argv:
+        return
+
+    while True:
+        now = utc_now()
+        ready = sorted((d, g) for g, d in due.items() if d <= now)
+        if not ready:
+            time.sleep(30)
+            continue
+        g = ready[0][1]
+        try:
+            res = run_collection(g)
+        except Exception as e:
+            print(f'group {g} crashed: {type(e).__name__}: {e}', flush=True)
+            res = {'status': 'error', 'started_at': now, 'requests_made': 0,
+                   'succeeded': 0, 'failed': 0}
+        print(f"{utc_now().astimezone(IST):%Y-%m-%d %H:%M IST} group {g}: "
+              f"{res['succeeded']} OK, {res['failed']} failed, status={res['status']}, "
+              f"requests={res['requests_made']}", flush=True)
+        if res['status'] in ('ok', 'partial'):
+            due[g] = res['started_at'] + INTERVAL
+        else:
+            due[g] = utc_now() + RETRY
+
+
+if __name__ == '__main__':
+    main()

@@ -1,10 +1,7 @@
 # MAPS.py — standalone Excel road-list tool for Chennai
 #
-# Generalized to N_KEYS (chennai_config.py) instead of hardcoded 6.
-# Output now goes to data/ (matching the repo's existing convention of
-# data/thane_road_network.xlsx), not the repo root.
-#
-# Run from repo root: python scripts\MAPS.py
+# Standalone Excel road-list and quota-budget tool. Pulls its own graph from OSM.
+# Output goes to data/. Run from repo root: python scripts\MAPS.py
 
 import os
 import osmnx as ox
@@ -14,7 +11,8 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.utils import get_column_letter
 from collections import defaultdict
-from chennai_config import BBOX, N_KEYS, MAX_POLL_ROADS, ROAD_TYPE_PRIORITY, TOMTOM_DAILY_LIMIT, HOURS_PER_DAY
+from chennai_config import (BBOX, N_KEYS, MAX_POLL_ROADS, ROAD_TYPE_PRIORITY,
+                            TOMTOM_MONTHLY_LIMIT, POLL_INTERVAL_HOURS, DAYS_PER_MONTH_MAX)
 
 DATA_DIR = "data"
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -89,7 +87,6 @@ if len(road_agg) > MAX_POLL_ROADS:
           f"still routable, just using a static fallback speed instead of a live reading.")
 
 # ── 6. ASSIGN TO N_KEYS API KEY GROUPS ──────────────────────────────────────────
-# UPDATED: was hardcoded to 6 groups — now uses N_KEYS from chennai_config.py.
 group_size = max(len(poll_list) // N_KEYS, 1)
 keyed_roads = []
 for i, (name, info) in enumerate(poll_list):
@@ -132,23 +129,23 @@ for col, w in zip('ABCD', [40, 15, 15, 15]):
     ws3.column_dimensions[col].width = w
 last_row_ws3 = len(keyed_roads) + 1
 
-# UPDATED: Summary sheet now loops over N_KEYS groups instead of a
-# hardcoded 6-row block (rows 7-12) — now rows 7 through 6+N_KEYS.
 ws4 = wb.create_sheet("Summary")
 ws4['A1'] = "ROUTIQ Chennai — Road Collection Budget Check"
 ws4['A1'].font = Font(name='Arial', bold=True, size=13)
-ws4['A3'] = "TomTom free-tier daily limit (requests/key)"
-ws4['B3'] = TOMTOM_DAILY_LIMIT
-ws4['A4'] = "Collection frequency (polls/day)"
-ws4['B4'] = HOURS_PER_DAY
+ws4['A3'] = "TomTom quota (requests/key/month)"
+ws4['B3'] = TOMTOM_MONTHLY_LIMIT
+ws4['A4'] = f"Polls per day (24 / {POLL_INTERVAL_HOURS}h interval)"
+ws4['B4'] = round(24 / POLL_INTERVAL_HOURS, 4)
 ws4['A5'] = "Number of API keys"
 ws4['B5'] = N_KEYS
-for ref in ['A3', 'A4', 'A5']:
+ws4['A6'] = "Days in worst-case month"
+ws4['B6'] = DAYS_PER_MONTH_MAX
+for ref in ['A3', 'A4', 'A5', 'A6']:
     ws4[ref].font = Font(name='Arial')
-for ref in ['B3', 'B4', 'B5']:
+for ref in ['B3', 'B4', 'B5', 'B6']:
     ws4[ref].font = Font(name='Arial', color='0000FF')
 
-headers4 = ["API Key Group", "Roads Assigned", "Requests/Day", "Within Free Tier?"]
+headers4 = ["API Key Group", "Roads Assigned", "Requests/Month (worst case)", "Within Monthly Quota?"]
 for col, h in enumerate(headers4, start=1):
     cell = ws4.cell(row=7, column=col, value=h)
     cell.fill = header_fill; cell.font = header_font; cell.alignment = Alignment(horizontal="center")
@@ -159,7 +156,7 @@ last_data_row = 7 + N_KEYS
 for i, group in enumerate(range(1, N_KEYS + 1), start=first_data_row):
     ws4.cell(row=i, column=1, value=group).font = Font(name='Arial')
     ws4.cell(row=i, column=2, value=f"=COUNTIF('Road List (Keyed)'!D2:D{last_row_ws3},A{i})").font = Font(name='Arial')
-    ws4.cell(row=i, column=3, value=f"=B{i}*$B$4").font = Font(name='Arial')
+    ws4.cell(row=i, column=3, value=f"=B{i}*$B$4*$B$6").font = Font(name='Arial')
     ws4.cell(row=i, column=4, value=f'=IF(C{i}<=$B$3,"OK","OVER LIMIT")').font = Font(name='Arial')
 ws4.conditional_formatting.add(f'D{first_data_row}:D{last_data_row}',
                                 FormulaRule(formula=[f'D{first_data_row}="OVER LIMIT"'], fill=red_fill))

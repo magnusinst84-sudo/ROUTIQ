@@ -1,142 +1,127 @@
-# Product Requirement Document — ROUTIQ
+# Product Requirement Document: ROUTIQ (v2)
 
-**Status:** Draft
-**Team size:** 3
-**Context:** Year-round innovation project, 2nd year
+**Status:** Draft v2, December 2026. Supersedes the August draft. Decisions D1 to D12 referenced here are listed in `planning/ROUTIQ_Master_Build_Order.md`, section 3; where a decision is still open, this document states the default it assumes.
+**Team:** 3. **Context:** year-long Innovative Design Project, second year (Aug 2026 to Apr 2027).
 
 ---
 
 ## 1. Overview
 
-ROUTIQ is a crime-aware navigation system for Chennai, Tamil Nadu, that scores urban routes on live traffic conditions **and** a locality-level safety signal, instead of optimizing purely for speed or distance. It turns unstructured crime reporting (news, police reports) and official crime statistics into a structured, queryable safety layer, then feeds that layer into a routing engine so users can choose paths that are informed, not just fast.
+ROUTIQ is a navigation system for Chennai that plans routes on a traffic-adjusted travel time and a street-level measure of exposure to reported crime, instead of speed or distance alone. It reads crime and accident reports from Chennai news coverage, extracts where they happened, places them on the road network, and turns them into per-road scores with an honest confidence value. A router then offers a fastest route and a lower-exposure route for the same trip.
 
-The system extracts incident locations from text (including informal references like "near T. Nagar"), geocodes them, aggregates them at locality level, and combines them with an official-statistics baseline to produce a risk score per area. That score is converted into a routing cost so a graph-based routing engine can rank "fastest" vs. "safer" paths for the same trip.
+It does not claim to measure how dangerous a street is. It measures exposure to *reported* incidents, and says how much evidence sits behind each number.
 
-**Current build status:** only a live traffic data collection pipeline exists (Python scripts pulling TomTom traffic data on a scheduler, originally scoped for a different city and now being retargeted to Chennai). Everything else in this document — road graph construction, NLP extraction, geocoding, risk scoring, the routing/scoring engine, and the map layer — has not been built. This PRD describes a from-scratch build, not an extension of working infrastructure.
+## 2. Current build status (December 2026)
 
----
+| Component | State |
+|---|---|
+| TomTom traffic collector (1,000 roads, 10 keys, 3.8 h interval) | Running on AWS since Nov 11 (reported); output not yet reconciled against TomTom's dashboard |
+| Road graph and road list | Built locally (141,387 nodes, about 350,700 edges, 8,223 named roads) |
+| Map layer (stable `edge_id`, gazetteer, edge-to-locality) | Specified, not built |
+| Crime layer (backfill, daily collector, extraction, geocoding, weighting) | Specified, not built |
+| Speed profiles, route cost, router | Specified (Model Build Spec), not built |
+| Backend | Skeleton exists; to be rebuilt to the v2 schema |
+| Frontend | Main page on demo data |
 
-## 2. Problem Statement
+## 3. Problem statement
 
-Navigation apps optimize for speed and distance and never factor in safety. Crime information exists constantly in the public domain — news articles, police press releases, FIR reports — but stays scattered as unstructured text with no link back to routing. A person walking or driving through an area has no way to know a route passes through a locality with a recent spike in reported incidents, even when that information is already published somewhere.
+Navigation apps optimise for time and distance and ignore safety. Crime and accident reporting is public in news coverage, but it is unstructured text with no link to the road network. A traveller cannot see that a route passes through an area with recent reported incidents, even when the information is already published.
 
----
+## 4. Goals
 
-## 3. Goals
+- Turn Chennai news reports into structured, geocoded, de-duplicated incidents with measured extraction accuracy.
+- Convert incidents into per-edge scores with a confidence value, so "no evidence" is never displayed as "safe".
+- Combine a traffic-adjusted travel time with that score in one route cost, with preset trade-offs and a detour cap.
+- Show *why* an area is flagged: the underlying reported incidents, not just a colour.
+- Report every claim with its evidence and limits.
 
-- Convert unstructured crime reporting + official crime statistics into a structured, geocoded, locality-level risk score.
-- Feed that risk score into route scoring as an additional edge-weight signal alongside a traffic-adjusted travel-time model (not a static pre-traffic value — see `model-planning-doc.md`).
-- Give users a choice between fastest route and safety-weighted route for the same trip.
-- Surface *why* an area is scored as higher risk (recent reported incidents), not just a red zone with no explanation.
+## 5. Non-goals
 
-## 4. Non-Goals (explicitly out of scope for this phase)
+- Live GPS tracking and turn-by-turn guidance that follows the user. The product shows an overview route plus written steps anchored to street names, distances and landmarks.
+- Predicting or forecasting crime; this reports and aggregates past reported incidents.
+- SOS or alert features; community-submitted ratings; user accounts.
+- An official-statistics baseline in version 1 (see Risk 5).
+- Blending accidents into the crime score; accidents are a separate score added later.
+- A trained crime-risk model. There is no ground truth to train on (see Model Build Spec, M4).
+- Copying Google Maps data; open sources only.
 
-- Live SOS / community alert notifications — different reliability, moderation, and privacy problem; not attempted here.
-- Community-submitted safety ratings — deferred; gameable/proxy-bias risk not yet solved.
-- Predicting or forecasting crime — this system reports and aggregates *past reported incidents*, not predictive policing. This distinction should be stated explicitly in any public-facing framing of the product.
-- Live/turn-by-turn navigation — no moving position marker, GPS tracking, or continuous route recalculation during a trip. The product shows route comparison (fastest vs. safety-weighted) before a trip starts; it is not a live guidance tool. This is a materially different technical scope (device location permissions, continuous position polling, live recalculation against the routing engine) and is not part of this build.
-
----
-
-## 5. System Overview / Pipeline
+## 6. System pipeline
 
 ```
-News articles / police reports / official crime statistics    TomTom traffic readings (every 3.8h/key)
-        ↓                                                              ↓
-NLP location extraction (NER) — pulls out place mentions,    Traffic-adjusted travel-time model
-incl. informal ones                                           (live → spatial proxy → static
-        ↓                                                      fallback — model-planning-doc.md)
-Geocoding — jurisdiction-name match (primary) → landmark              ↓
-gazetteer → free-text locality (fallback)                             │
-        ↓                                                              │
-Area-level aggregation — grouped by locality, not exact points        │
-        ↓                                                              │
-Risk scoring — official-stats baseline + news-derived recency/trend   │
-                overlay, weighted by severity + recency + time-of-day │
-        ↓                                                              │
-   ┌────────────────────┬─────────────────────────┐                  │
-   ↓                                               ↓                  │
-Map visualization                          Route scoring layer ◀──────┘
-(choropleth by locality risk)              (edge weights into ROUTIQ routing graph)
+Chennai news outlets ──▶ archive audit ──▶ 2-year backfill (resumable)  ┐
+                         daily collector (RSS / sitemaps)                ├─▶ articles (raw text kept)
+                                                                         ┘        │
+                                          filter ─▶ extract (spans must be exact text) ─▶ geocode
+                                                                                   (street / landmark / neighbourhood)
+                                                                                          │
+                                                       dedupe into incident clusters ◀────┘
+                                                                  │
+                  weigh edges: severity × decay × precision × role, spatial spread,
+                  exposure normalisation, shrinkage, confidence
+                                                                  │
+                                          edge_crime_score (versioned run) ─▶ published pointer
+TomTom collector ─▶ match segments to edges ─▶ speed profiles ──────────────┐
+                                                                            ▼
+                                            router: cost = travel time × (1 + a_c × crime risk)
+                                                                            │
+                                                          backend ─▶ frontend map
 ```
 
-**Risk scoring is two-layer by design:**
-- **Baseline layer:** official government crime statistics (state/police open data portals) — slower-updating but not shaped by what journalists choose to cover.
-- **Overlay layer:** news-derived incidents used only as a recency/trend adjustment on top of the baseline (e.g. "this area's baseline is medium, but 3 fresh reports this week nudge it up"), not as the sole signal.
-
-Single-source, news-only scoring was considered and rejected: it reflects media attention, not crime rate, and risks under-flagging less-covered but genuinely higher-crime localities — inversely correlated with actual safety in places, which defeats the purpose.
-
----
-
-## 6. Core Features
+## 7. Core features
 
 | Feature | Description |
 |---|---|
-| **Crime-aware risk layer** | Locality-level risk scores from the two-layer baseline + overlay model above. |
-| **Crime heatmap** | Choropleth map shaded by relative area risk, built from real crime text + official stats. |
-| **Safe vs. Fast route toggle** | Two route options for the same trip: one optimized purely for distance/time, one weighted against high-risk areas via the edge-cost formula below. |
-| **Time-of-day awareness** | The same route/area can be scored differently at night vs. day. |
-| **Incident transparency** | Routes/areas flagged as higher-risk show the specific recent reported incidents behind the score — not just a colored zone — so it reads as information, not a permanent label. |
-| **Nearby police stations** | Plotted as reference points on the map. |
+| Risk map | Locality polygons shaded by a summary of edge scores, with texture for confidence: solid (well supported), hatched (limited), outline only (insufficient data) |
+| Fastest and lower-exposure routes | Presets Fastest, Balanced and Safest with a detour cap (about 25% longer than the fastest) |
+| Traffic awareness | Travel time from speed profiles by time of day; the time-of-travel control changes the traffic estimate |
+| Incident transparency | Opening an area shows the underlying reported incidents (short excerpts with links) |
+| Route summary | Detour, share of the route in high-exposure edges, share on low-confidence edges, and flags for areas with insufficient data |
+| Written steps | Street-name-merged steps with turn type, distance and a landmark anchor |
+| Reference layers | Police stations and points of interest |
+| Streetlighting | Conditional and uncommitted; data for Chennai is unverified |
 
-**Conditional / future scope — not a committed Core Feature:** streetlighting-aware weighting (OSM lighting tags and/or nightlight satellite proxy). Data availability for Chennai is unverified (see Risks) — matches TRD 1.8's treatment, which already withholds this from committed build scope until a data-availability check passes.
-
----
-
-## 7. Routing Integration
-
-Locality-level risk scores are spatially joined onto graph edges and folded into routing cost as a multiplier:
+## 8. Routing integration
 
 ```
-edge_risk = spatial_join(edge_midpoint, locality_risk_polygons)
-edge_cost = travel_time × (1 + α × edge_risk)
+cost(edge, time) = travel_time(edge, time) × (1 + a_c × crime_risk + a_a × accident_risk)
 ```
+`crime_risk` is the edge score normalised to 0 to 1 against a fixed reference scale. Preset weights are placeholders to be tuned and reported. `a_a` is 0 until the accident pipeline exists. Edges in the `insufficient_data` tier contribute no risk term and are flagged in the response (decision: excluded, not imputed; an ablation against a neutral prior is part of the evaluation). A route that exceeds the detour cap is recomputed with a smaller `a_c`.
 
-`travel_time` comes from the traffic-adjusted travel-time model (live reading → spatial proxy → static fallback, see `model-planning-doc.md`), not a flat pre-traffic `base_cost` — this was previously out of sync with Risk 6b below, which already marks the traffic-integration gap as resolved.
+`travel_time` comes from edge speed profiles. Edges without direct TomTom data use an explicit fallback chain: measured, mirrored (opposite direction), proxy (nearest measured edge of the same class), road-class average. The source is stored on every value and passed to the response.
 
-`α` is a per-profile safety-sensitivity weight — the mechanism behind the "Fastest vs. Cautious" toggle. This is the same edge-weighting mechanism used for ROUTIQ's other route features (e.g. traffic), so safety is treated as one weighted signal among others within a single scoring system, not a bolted-on separate one.
-
-**ML layer clarification:** the scoring model (initially XGBoost, later a DQN-based RL agent) predicts the **risk/cost value used as an edge weight** — it does not perform routing itself. Path-finding is a graph search (Dijkstra/A*-family) over OSMnx edges using the weights the model produces. These are two separate components and should not be described interchangeably.
-
----
-
-## 8. Tech Direction
+## 9. Tech direction
 
 | Layer | Choice |
 |---|---|
-| Backend | Python (FastAPI) |
-| NLP extraction | spaCy or LLM-based structured extraction |
-| Geocoding | OSM Nominatim or Google Geocoding API |
-| Mapping | Leaflet / Mapbox GL, choropleth by locality |
-| Road graph / routing | OSMnx-based graph for Chennai — not yet built |
-| Scoring model | XGBoost initially → DQN-based RL agent (longer-term roadmap) |
-| Storage | PostGIS — `backend_schema.md` commits to this given spatial-join requirements, not a fallback lat/lng table |
+| Collection (traffic) | Python, TomTom Traffic Flow API, SQLite, AWS (free plan, ends about May 9, 2027) |
+| Crime pipeline | Python 3.11+, httpx, feedparser, trafilatura, spaCy with an EntityRuler built from the gazetteer, rapidfuzz, sentence embeddings for dedupe; Postgres with PostGIS; batch processing on the laptop |
+| Map data | OpenStreetMap pinned extract, OSMnx, GeoPandas; police jurisdiction polygons from OpenCity |
+| Backend | FastAPI, PostgreSQL with PostGIS; router in memory (igraph or NetworkX) |
+| Frontend | Existing app; MapLibre GL or Leaflet; attribution displayed; no OSM public tiles in production |
 
----
+## 10. What makes this different (stated carefully)
 
-## 9. What Makes This Different
+Safe routing from crime data and from news is established (see the literature survey; a Delhi system already combines crime news with other sources for safe routes). ROUTIQ's intended differences, each to be shown with evidence rather than asserted:
+- Confidence is carried into the route cost and the interface, so missing evidence is distinguishable from low risk.
+- Extracted places must be exact substrings of the source text, with measured accuracy and an interval.
+- A Chennai-specific gazetteer built from police jurisdictions, with aliases for local naming.
+- A traffic component built from a low-budget collection with explicit fallbacks and measured error.
+Novelty is not claimed beyond what the evaluation supports.
 
-Most existing crime-map tools rely on pre-defined or manually curated crime zones. The differentiator here is the extraction layer: turning live, informal, real-world text (the way crime actually gets reported, at inconsistent granularity — landmark, road, sub-city zone, police jurisdiction, sometimes all four in one article) into structured geographic data automatically, rather than relying on a static or manually maintained dataset. Jurisdiction-name matching is prioritized first in geocoding because police jurisdiction names map to fixed, official GIS boundaries — jurisdictions, not landmarks or informal locality references, are the most reliable anchor found across manually reviewed articles.
+## 11. Known risks and open problems
 
----
+1. **Archive yield.** Two years of news may produce only a few hundred relevant events citywide. The per-source, per-month coverage report decides what resolution can be claimed.
+2. **Extraction and geocoding accuracy are unmeasured.** Plan: a locked 150-article holdout, 50 labelled first, accuracy reported with a Wilson interval (35 of 50 is 70%, interval about 56% to 81%).
+3. **Coverage of the service area.** The police jurisdiction polygons may not include areas south of the city such as OMR and VIT Chennai. The coverage report decides the service area (D5).
+4. **No ground truth for safety.** Claims are limited to exposure to reported incidents. Placeholder parameters (severity, decay, kernel, shrinkage) are reported with a sensitivity analysis.
+5. **Official statistics.** A check found city-level and possibly sub-division summaries but no open locality-level crime counts. The baseline layer in the earlier design is therefore deferred (D8); it returns if station-level data is obtained.
+6. **Reporting bias.** News reflects media attention. Mitigations (exposure normalisation, shrinkage toward the locality mean, confidence, coverage reporting) reduce but do not remove it.
+7. **Feedback loops**, two mechanisms: area stigma, and discovered-versus-reported incident loops (Ensign et al., 2018). Showing underlying incidents is a partial mitigation.
+8. **Resolution.** Neighbourhood-level events give every edge in a polygon the same value; fastest and safest routes may then barely differ. A fake-score divergence test runs before real scoring.
+9. **Traffic coverage and quota.** About 1,000 of 8,223 named roads are polled; the rest are imputed. The quota is 20,000 requests per key per month, and TomTom's counting must be reconciled with the collector's.
+10. **Operations.** The AWS free plan closes around May 9, 2027; weekly backups and a final data pull are required.
+11. **Streetlighting** data availability is unverified.
 
-## 10. Known Risks / Open Problems (stated explicitly, not footnoted)
+## 12. Explicit framing commitment
 
-These are unresolved as of this document and materially affect whether the system works as described. They are listed here deliberately rather than deferred to a later phase, since this PRD is scoped as one continuous project without a v1/v2 split.
-
-1. **Geocoding accuracy is unvalidated.** No systematic test has been run yet. Plan: hand-label ~50 Chennai articles, run extraction, measure accurate-geocode rate. If this comes back below ~70%, the extraction/geocoding approach needs rethinking before further build time goes into downstream layers — this is a pre-commitment gate, not a nice-to-have.
-2. **Official baseline data reliability is unverified.** The two-layer fix assumes government crime statistics (e.g. Tamil Nadu police open data / data.gov.in) are granular and recent enough to serve as a baseline. **Check this within one day, same treatment as the streetlighting check (Risk 3)** — this has not been checked for Chennai specifically, and it's now a scheduled action, not an open-ended unknown. Contingency if locality-level granularity doesn't exist: fall back to district-level baseline, explicitly flagged as lower confidence rather than treated as equivalent to a real locality-level baseline. If no usable official baseline exists at all, the `official_backed` confidence tier shrinks to near-empty and the product's actual differentiator (baseline + overlay, not overlay-only) is undermined — this is the single highest-leverage unknown in the whole risk list and should be resolved before Review III, not discovered during it.
-3. **Streetlighting data availability is unverified.** OSM lighting tags in India are sparse — most roads are untagged, which is not the same as "unlit." Satellite nightlight data (e.g. VIIRS) is block-level resolution (~500m), not road-segment level. This needs a data-availability check for Chennai before being treated as a reliable feature, not after build time goes in.
-4. **Feedback-loop risk is unresolved — two distinct mechanisms, not one.** (a) **Area stigma:** flagging an area as high-risk may suppress foot traffic/investment, worsening conditions and reinforcing the same score. (b) **Discovered-vs-reported incident loops:** if enforcement or reporting attention concentrates on already-flagged areas, more incidents get *discovered* there regardless of where they actually occur, compounding the score independent of true underlying risk — the mechanism `literature_review.md`'s Ensign et al. citation (runaway feedback loops in predictive policing) documents directly. Incident transparency (showing specific reports behind a score, per Section 6) is a partial mitigation for (a), not a solved answer for either.
-4b. **Insufficient-data numeric handling is now defined, not left implicit.** `edge_risk_cache.edge_risk` and `locality_risk_scores.final_score` are `NOT NULL` columns, so an `insufficient_data` locality must still carry some number in storage — but that number is never used as a real risk value. `edge_risk_cache` carries its own `confidence_tier` column, and any edge tagged `insufficient_data` is excluded from the α-weighted safety multiplier at route-computation time (see `backend_schema.md` Section 4/5) rather than being imputed with a city median or defaulted to 0, either of which would let "we don't know" silently read as "safest." `overlay_only` scores are not weighted equally to `official_backed` — discounted before entering `edge_cost`, since overlay-only is explicitly the lower-confidence tier.
-5. **Official data undercounts too.** Official statistics mitigate media-coverage bias but have their own underreporting issues, particularly in lower-income or less-policed areas. The system does not currently correct for this. **Normalization note:** raw incident counts must be normalized against locality size/population before comparison — an uncorrected raw count conflates "more incidents" with "bigger or denser area," not necessarily "more dangerous."
-6. ~~Standalone vs. ROUTIQ-integrated scope~~ — **resolved:** the crime-aware safety layer is part of ROUTIQ, not a separate product. Section 7's routing integration is not optional/conditional.
-6b. ~~Live traffic data collected but never used in routing~~ — **resolved:** earlier drafts computed `edge_cost` from static pre-traffic `base_cost` only, so the "live traffic" half of the pitch (Section 1) wasn't actually reflected in any returned route. Fixed via a traffic-adjusted travel-time model trained only on collected `traffic_readings` (no trip-completion data, consistent with the no-accounts decision) — see `model-planning-doc.md` and TRD 1.6b.
-7. **Existing traffic pipeline is not Chennai-ready.** The only built component (TomTom traffic collection) was scoped against a different city's road list. It needs to be re-scoped to Chennai roads/geography before it's usable here — this is real but non-trivial rework, not a copy-paste retarget.
-8. **Road graph does not exist yet for Chennai.** OSMnx graph construction for Chennai is unstarted. Everything downstream (edge weights, routing, scoring) depends on this being built first.
-
----
-
-## 11. Explicit Framing Commitment
-
-This tool is intended to inform, not stigmatize. Any public-facing presentation of risk scores should show the underlying reported incidents driving a score, avoid permanent-sounding labels for areas, and state clearly that scores reflect **reported** incidents (subject to both official and media reporting bias), not a verified or complete measure of actual danger.
+This tool is intended to inform, not stigmatise. Any public presentation of scores shows the reported incidents behind them, avoids permanent-sounding labels for areas, and states that scores reflect reported incidents (subject to media and reporting bias), not a verified or complete measure of danger.

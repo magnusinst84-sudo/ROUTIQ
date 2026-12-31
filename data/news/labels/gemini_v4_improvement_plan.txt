@@ -1,0 +1,30 @@
+GEMINI V4 IMPROVEMENT PLAN (FROM COMPLETE 646-LINE ERROR REVIEW)
+====================================================================
+
+1. MAJOR RECURRING ERROR PATTERNS
+---------------------------------
+- is_incident (6 errors): 3 false negatives (airport/Tiruvallur/Chennai drug-smuggling), 3 false positives (out-of-state/historical/Sivakasi explosion).
+- in_chennai (22 errors): 14+ 'uncertain' predictions on Chennai Airport, customs, port, and police-commissioner articles; 2 'yes' on out-of-city/airport; 3 'no' on Chennai-scoped articles.
+- incident_type (33 errors): Open-ended phrasing mismatches (e.g., 'cybercrime' vs 'phishing scam', 'theft' vs 'motorcycle theft'), non-English script outputs (Tamil, Hindi, Malayalam, Marathi), and 13 blanks when is_incident='no'.
+- locality (22 errors): 16 Gemini blanks (often when is_incident='no' or non-English script), plus 6 non-English script / granularity mismatches ('Kolathur' vs 'Anjugam Nagar Third Cross Street').
+- incident_date (7 errors): 5 Gemini blanks (mostly relative dates), 1 date mismatch, 1 Gemini populated when manual blank.
+- Evidence validation (2 failures): Exact-substring check rejected minor case/paraphrase differences.
+
+2. COMMON UNDERLYING CAUSES
+---------------------------
+- Scope/exclusion rules: Chennai Airport & customs seizures trigger 'uncertain' or 'no' inconsistently across is_incident and in_chennai.
+- Multilingual articles: Gemini returns native-script incident_type and locality, causing exact-match failures against English manual labels.
+- Open-ended taxonomy: Without canonical mapping, semantically identical types fail exact match.
+
+3. WHERE TO FIX EACH ISSUE
+--------------------------
+- Gemini Prompt:
+  1. Add explicit Chennai Airport / customs / port exclusion rules for in_chennai and is_incident.
+  2. Require English-normalized incident_type and English-transliterated locality.
+  3. Add explicit relative-date resolution examples ('yesterday', 'last week').
+- Python Post-Processing / Validation:
+  1. Normalize case/whitespace/punctuation in evidence span-grounding (or retry once on mismatch).
+  2. Map open-ended incident_type synonyms to canonical evaluation categories.
+- Dataset Schema:
+  1. Keep open-ended incident_type for raw extraction, but add a normalized `incident_category` field for evaluation/M2.
+  2. Add `incident_date_start` / `incident_date_end` for date-range articles.

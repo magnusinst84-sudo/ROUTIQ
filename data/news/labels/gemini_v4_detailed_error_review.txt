@@ -1,0 +1,646 @@
+GEMINI V4 DETAILED ERROR REVIEW
+============================================================
+
+1. INCIDENT DETECTION ERRORS
+------------------------------------------------------------
+Count: 6
+
+- Title: Hydroponic ganja valued at Rs 23.5 crore seized at Chennai airport, 3 held
+  URL: https://www.ibtimes.co.in/hydroponic-ganja-valued-rs-23-5-crore-seized-chennai-airport-3-held-878786
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Scope/exclusion boundary disagreement.
+  Recommended correction: Refine is_incident inclusion/exclusion examples.
+- Title: Tiruvallur police crack down on multi-State synthetic drug cartel; three foreigners held
+  URL: https://www.thehindu.com/news/cities/chennai/tiruvallur-police-crack-down-on-multi-state-synthetic-drug-cartel-three-foreigners-held/article70253119.ece
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Scope/exclusion boundary disagreement.
+  Recommended correction: Refine is_incident inclusion/exclusion examples.
+- Title: कर्नाटक में तीन तमिलों की गोली मारकर हत्या किए जाने पर स्टालिन ने CM थलपति विजय को घेरा, जानें पूरा मामला
+  URL: https://navbharattimes.indiatimes.com/state/tamil-nadu/chennai/three-tamils-shot-dead-by-the-karnataka-forest-department-stalin-condemns-killing-urges-tamil-nadu-vijay-govt-to-register-strong-condemnation/articleshow/133275364.cms
+  Manual: 'no' | Gemini: 'yes'
+  Category: Incorrect non-blank prediction
+  Likely cause: Scope/exclusion boundary disagreement.
+  Recommended correction: Refine is_incident inclusion/exclusion examples.
+- Title: When a cyber-porn case shocked Chennai at the turn of the century
+  URL: https://www.thehindu.com/news/cities/chennai/when-a-cyber-porn-case-shocked-chennai-at-the-turn-of-the-century/article68592606.ece
+  Manual: 'no' | Gemini: 'yes'
+  Category: Incorrect non-blank prediction
+  Likely cause: Scope/exclusion boundary disagreement.
+  Recommended correction: Refine is_incident inclusion/exclusion examples.
+- Title: Five Arrested For Drug Smuggling In Chennai
+  URL: https://menafn.com/1108738199/Five-Arrested-For-Drug-Smuggling-In-Chennai
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Scope/exclusion boundary disagreement.
+  Recommended correction: Refine is_incident inclusion/exclusion examples.
+- Title: Explosion At Firecracker Factory In Sivakasi: At Least 8 Killed, 12 Injured
+  URL: https://www.oneindia.com/chennai/explosion-at-firecracker-factory-in-sivakasi-at-least-8-killed-12-injured-3820461.html
+  Manual: 'no' | Gemini: 'yes'
+  Category: Incorrect non-blank prediction
+  Likely cause: Scope/exclusion boundary disagreement.
+  Recommended correction: Refine is_incident inclusion/exclusion examples.
+
+2. CHENNAI CLASSIFICATION ERRORS
+------------------------------------------------------------
+Count: 22
+
+- Title: Hydroponic ganja valued at Rs 23.5 crore seized at Chennai airport, 3 held
+  URL: https://www.ibtimes.co.in/hydroponic-ganja-valued-rs-23-5-crore-seized-chennai-airport-3-held-878786
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: 'Moved Business To Bangalore Instead Of Fighting': Bizman Claims To Have Paid ₹47,000 Bribe To Chennai Customs Amid Wintrack's Allegations
+  URL: https://www.freepressjournal.in/india/moved-business-to-bangalore-instead-of-fighting-bizman-claims-to-have-paid-47000-bribe-to-chennai-customs-amid-wintracks-allegations
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Tiruvallur police crack down on multi-State synthetic drug cartel; three foreigners held
+  URL: https://www.thehindu.com/news/cities/chennai/tiruvallur-police-crack-down-on-multi-state-synthetic-drug-cartel-three-foreigners-held/article70253119.ece
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Sub-inspector, head constable suspended after arrest in bribery case
+  URL: https://www.thehindu.com/news/cities/chennai/sub-inspector-head-constable-suspended-after-arrest-in-bribery-case/article69242030.ece
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: DRI Foils Massive Chinese Firecracker Smuggling Bids at Chennai Port
+  URL: https://theindianawaaz.com/dri-foils-massive-chinese-firecracker-smuggling-bids-at-chennai-port/
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Tamil Nadu: Chennai Police Commissioner Reassigned Amid Controversy Over BSP Leader K Armstrong's Murder
+  URL: https://www.freepressjournal.in/india/tamil-nadu-chennai-police-commissioner-reassigned-amid-controversy-over-bsp-leader-k-armstrongs-murder
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Chennai Customs arrest man for smuggling over 400 baby iguanas
+  URL: https://www.thehindu.com/news/cities/chennai/chennai-customs-arrest-man-for-smuggling-over-400-baby-iguanas/article68381121.ece
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Ensure grounds of arrest are furnished before remand, Madras High Court tells T.N. DGP, Chennai Police Commissioner
+  URL: https://www.thehindu.com/news/national/tamil-nadu/ensure-grounds-of-arrest-are-furnished-before-remand-madras-high-court-tells-tn-dgp-chennai-police-commissioner/article71437499.ece
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: சென்னை விமான நிலையத்தில் ரூ.1.5 கோடி மதிப்பிலான உயர்ரக கஞ்சா பறிமுதல் - ஒருவர் கைது
+  URL: https://www.dailythanthi.com:443/news/tamilnadu/high-grade-cannabis-worth-rs-15-crore-seized-at-chennai-airport-one-arrested-1186652
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: तमिलनाडु : एक्ट्रेस तृषा पर भद्दी टिप्पणी मामले में पूर्व डिप्टी सीएम उदयनिधि स्टालिन गिरफ्तार, भारी हंगामा
+  URL: https://www.palpalindia.com/2026/08/04/Chennai-Tamil-Nadu:-Former-Deputy-CM-Udhayanidhi-Stalin-arrested-in-connection-with-the-case-involving-a-derogatory-remark-against-actress-Trisha..html
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Chennai police seize ₹40 lakh unaccounted cash from businessman
+  URL: https://www.thehindu.com/news/cities/chennai/chennai-police-seize-40-lakh-unaccounted-cash-from-businessman/article68945425.ece
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: തായ്‌ലന്‍ഡില്‍ നിന്നും 2 വിമാനങ്ങളില്‍ 23കോടിയുടെ കഞ്ചാവ് കടത്തി; ആറ് മലയാളികള്‍ പിടിയില്‍
+  URL: https://www.manoramanews.com/crime/kuttapathram/2026/02/07/thailand-cannabis-smuggling-chennai-malayalam-smugglers-arrested-thailand.html
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: चेन्नई एयरपोर्ट से DMK विधायक गिरफ्तार, कल्लाकुरिची में तनाव
+  URL: https://www.tarunmitra.in/state/dmk-mla-arrested-from-chennai-airport-tension-in-kallakurichi/article-175152
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Chennai to Manipur: How cops cracked Odisha woman's murder case
+  URL: https://www.rediff.com/news/report/chennai-to-manipur-how-cops-cracked-odisha-womans-murder-case/20260830.htm
+  Manual: 'no' | Gemini: 'yes'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Chennai Customs Foils Major Gold Smuggling Attempt
+  URL: https://www.rediff.com/news/report/two-women-held-at-chennai-airport-for-gold-smuggling/20261210.htm
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: 4.03 kg of Cannabis seized at Chennai airport, Malaysian national held
+  URL: https://newstodaynet.com/2026/08/10/4-03-kg-of-cannabis-seized-at-chennai-airport-malaysian-national-held/
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Cybercriminals siphon off ₹22.30 crore from Tamil Nadu Rural Development Directorate account
+  URL: https://www.thehindu.com/news/cities/chennai/cybercriminals-siphon-off-2230-crore-from-tamil-nadu-rural-development-directorate-account/article71686118.ece
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Five Arrested For Drug Smuggling In Chennai
+  URL: https://menafn.com/1108738199/Five-Arrested-For-Drug-Smuggling-In-Chennai
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: Passenger arrested after he opens emergency exit on taxiing flight at Chennai airport
+  URL: https://www.tribuneindia.com/news/india/passenger-arrested-after-he-opens-emergency-exit-on-taxiing-flight-at-chennai-airport/
+  Manual: 'no' | Gemini: 'yes'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: 'എസ്.ഐ' യെ കണ്ട് പൊലീസുകാര്‍ സല്യൂട്ടടിച്ചു; തിരിച്ചുള്ള പ്രതികരണത്തില്‍ സംശയം; ഒടുവില്‍ ട്വിസ്റ്റ്
+  URL: https://www.manoramanews.com/crime/kuttapathram/2025/08/03/fake-si-nabbed-on-chennai-guruvayoor-train-by-alappuzha-railway-police.html
+  Manual: 'no' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: A melody to inspire youngsters to say no to drugs
+  URL: https://www.thehindu.com/news/cities/chennai/a-melody-to-inspire-youngsters-to-say-no-to-drugs/article70344537.ece
+  Manual: 'yes' | Gemini: 'uncertain'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+- Title: சென்னை மாநகராட்சி கவுன்சிலர் தி.மு.க-வில் இருந்து தற்காலிக நீக்கம்
+  URL: https://www.dinamani.com/tamilnadu/2024/Oct/06/dmk-suspends-chennai-corporation-councillor-over-extortion-charges
+  Manual: 'yes' | Gemini: 'no'
+  Category: Incorrect non-blank prediction
+  Likely cause: Model marked 'uncertain' or misclassified airport/out-of-city scope.
+  Recommended correction: Add explicit Chennai Airport / customs exclusion rule.
+
+3. INCIDENT-TYPE ERRORS
+------------------------------------------------------------
+Count: 33
+
+- Title: Hydroponic ganja valued at Rs 23.5 crore seized at Chennai airport, 3 held
+  URL: https://www.ibtimes.co.in/hydroponic-ganja-valued-rs-23-5-crore-seized-chennai-airport-3-held-878786
+  Manual: 'drug smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: 'Moved Business To Bangalore Instead Of Fighting': Bizman Claims To Have Paid ₹47,000 Bribe To Chennai Customs Amid Wintrack's Allegations
+  URL: https://www.freepressjournal.in/india/moved-business-to-bangalore-instead-of-fighting-bizman-claims-to-have-paid-47000-bribe-to-chennai-customs-amid-wintracks-allegations
+  Manual: 'bribery' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Kopri Police Recover ₹47 Lakh In ₹85-Lakh 'Digital Arrest' Scam; Three Arrested In Chennai
+  URL: https://www.freepressjournal.in/mumbai/kopri-police-recover-47-lakh-in-85-lakh-digital-arrest-scam-three-arrested-in-chennai
+  Manual: 'cybercrime' | Gemini: 'Digital arrest scam'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Chennai police arrest three from West Bengal in SBI reward points scam
+  URL: https://www.thehindu.com/news/cities/chennai/chennai-police-arrest-three-from-west-bengal-in-sbi-reward-points-scam/article68682178.ece
+  Manual: 'cybercrime' | Gemini: 'phishing scam'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Tiruvallur police crack down on multi-State synthetic drug cartel; three foreigners held
+  URL: https://www.thehindu.com/news/cities/chennai/tiruvallur-police-crack-down-on-multi-state-synthetic-drug-cartel-three-foreigners-held/article70253119.ece
+  Manual: 'drug smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Salem businessman loses ₹2.22 crore; man from Kerala held for online trading investment scam
+  URL: https://www.thehindu.com/news/cities/chennai/salem-businessman-loses-222-crore-man-from-kerala-held-for-online-trading-investment-scam/article68875993.ece
+  Manual: 'cybercrime' | Gemini: 'online trading investment scam'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Sub-inspector, head constable suspended after arrest in bribery case
+  URL: https://www.thehindu.com/news/cities/chennai/sub-inspector-head-constable-suspended-after-arrest-in-bribery-case/article69242030.ece
+  Manual: 'bribery' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: DRI Foils Massive Chinese Firecracker Smuggling Bids at Chennai Port
+  URL: https://theindianawaaz.com/dri-foils-massive-chinese-firecracker-smuggling-bids-at-chennai-port/
+  Manual: 'smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Pregnant woman killed, husband injured as car hits two-wheeler near Maduranthakam
+  URL: https://www.thehindu.com/news/cities/chennai/pregnant-woman-killed-husband-injured-as-car-hits-two-wheeler-near-maduranthakam/article70715127.ece
+  Manual: 'hit-and-run' | Gemini: 'Road accident'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: சென்னை: காவல் நிலையத்தில் விலை உயர்ந்த பைக்குகள் மாயம்... மூன்று காவலர்கள் சஸ்பெண்ட்!
+  URL: https://www.vikatan.com/crime/three-police-man-suspended-in-bike-theft-case-in-chennai
+  Manual: 'theft' | Gemini: 'திருட்டு'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Chennai Customs arrest man for smuggling over 400 baby iguanas
+  URL: https://www.thehindu.com/news/cities/chennai/chennai-customs-arrest-man-for-smuggling-over-400-baby-iguanas/article68381121.ece
+  Manual: 'smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Gang arrested near Sivakasi for diamond heist in Vadapalani
+  URL: https://newstodaynet.com/2025/05/05/gang-arrested-near-sivakasi-for-diamond-heist-in-vadapalani/
+  Manual: 'robbery' | Gemini: 'diamond heist'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: डॉक्टर बना दरिंदा, 4 महीने तक घर में छिपाया गर्लफ्रेंड और उसके पिता का शव, सड़न रोकने के लिए छिड़का केमिकल
+  URL: https://navbharattimes.indiatimes.com/state/tamil-nadu/chennai/tamil-nadu-homeopath-doctor-kills-his-girl-friend-after-her-father-death-hide-dead-body-for-4-months-in-flat/articleshow/117764410.cms
+  Manual: 'murder' | Gemini: 'हत्या'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: சென்னை விமான நிலையத்தில் ரூ.1.5 கோடி மதிப்பிலான உயர்ரக கஞ்சா பறிமுதல் - ஒருவர் கைது
+  URL: https://www.dailythanthi.com:443/news/tamilnadu/high-grade-cannabis-worth-rs-15-crore-seized-at-chennai-airport-one-arrested-1186652
+  Manual: 'drug smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: वायुसेनेच्या एअर शोदरम्यान चेन्नईतील बीचवर चेंगराचेंगरी; ५ मृत्युमुखी, २५० जखमी
+  URL: https://www.lokmat.com/national/stampede-on-beach-in-chennai-during-air-force-airshow-5-killed-250-injured-a-a992/
+  Manual: 'stampede' | Gemini: 'चेंगराचेंगरी'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Mechanic, two juveniles held in motorcycle theft case in Kolathur
+  URL: https://www.thehindu.com/news/cities/chennai/mechanic-two-juveniles-held-in-motorcycle-theft-case-in-kolathur/article70656767.ece
+  Manual: 'theft' | Gemini: 'motorcycle theft'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: പാതിരാ കുര്‍ബാന കഴിഞ്ഞ് മടങ്ങുമ്പോള്‍ നേരിട്ടത് കൊടിയ പീഡനം; വിദ്യാര്‍ഥിനി പോയത് സീനിയര്‍ക്കൊപ്പം
+  URL: https://www.manoramanews.com/crime/kuttapathram/2024/12/25/student-sexually-assaulted-in-chennai.html
+  Manual: 'sexual assault' | Gemini: 'ബലാത്സംഗം'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: തായ്‌ലന്‍ഡില്‍ നിന്നും 2 വിമാനങ്ങളില്‍ 23കോടിയുടെ കഞ്ചാവ് കടത്തി; ആറ് മലയാളികള്‍ പിടിയില്‍
+  URL: https://www.manoramanews.com/crime/kuttapathram/2026/02/07/thailand-cannabis-smuggling-chennai-malayalam-smugglers-arrested-thailand.html
+  Manual: 'drug smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: ஹரியானா டூ சென்னை... ட்ரிப் அடித்துத் நகை திருடிய கும்பல்.. தட்டி தூக்கி மாவு கட்டு போட்ட போலீஸ்
+  URL: https://kumudam.com/Haryana-thieves-arrested-in-chennai-after-chain-snatching-near-otteri
+  Manual: 'chain snatching' | Gemini: 'நகைப்பறிப்பு'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: कर्नाटक में तीन तमिलों की गोली मारकर हत्या किए जाने पर स्टालिन ने CM थलपति विजय को घेरा, जानें पूरा मामला
+  URL: https://navbharattimes.indiatimes.com/state/tamil-nadu/chennai/three-tamils-shot-dead-by-the-karnataka-forest-department-stalin-condemns-killing-urges-tamil-nadu-vijay-govt-to-register-strong-condemnation/articleshow/133275364.cms
+  Manual: '' | Gemini: 'गोली मारकर हत्या'
+  Category: Gemini populated (manual blank)
+  Likely cause: Model extracted a value where manual adjudication left it blank.
+  Recommended correction: Tighten `incident_type` exclusion/null rules.
+- Title: ஆம்ஸ்ட்ராங் படுகொலை: 8 பேர் சரண்... ஆற்காடு சுரேஷ் கொலைக்கு பழிக்குப் பழி கொலையா?!
+  URL: https://www.vikatan.com/government-and-politics/bsp-leader-murder-case-8-surrender-in-chennai
+  Manual: 'murder' | Gemini: 'கொலை'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Tamil Nadu Health Minister meets medical association members following stabbing incident in Chennai
+  URL: https://www.bignewsnetwork.com/news/274760789/tamil-nadu-health-minister-meets-medical-association-members-following-stabbing-incident-in-chennai
+  Manual: 'attempted murder' | Gemini: 'stabbing incident'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Chennai Customs Foils Major Gold Smuggling Attempt
+  URL: https://www.rediff.com/news/report/two-women-held-at-chennai-airport-for-gold-smuggling/20261210.htm
+  Manual: 'smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: 4.03 kg of Cannabis seized at Chennai airport, Malaysian national held
+  URL: https://newstodaynet.com/2026/08/10/4-03-kg-of-cannabis-seized-at-chennai-airport-malaysian-national-held/
+  Manual: 'drug smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Cybercriminals siphon off ₹22.30 crore from Tamil Nadu Rural Development Directorate account
+  URL: https://www.thehindu.com/news/cities/chennai/cybercriminals-siphon-off-2230-crore-from-tamil-nadu-rural-development-directorate-account/article71686118.ece
+  Manual: 'cyber fraud' | Gemini: 'Cybercrime'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: When a cyber-porn case shocked Chennai at the turn of the century
+  URL: https://www.thehindu.com/news/cities/chennai/when-a-cyber-porn-case-shocked-chennai-at-the-turn-of-the-century/article68592606.ece
+  Manual: '' | Gemini: 'pornography and filming case'
+  Category: Gemini populated (manual blank)
+  Likely cause: Model extracted a value where manual adjudication left it blank.
+  Recommended correction: Tighten `incident_type` exclusion/null rules.
+- Title: Five Arrested For Drug Smuggling In Chennai
+  URL: https://menafn.com/1108738199/Five-Arrested-For-Drug-Smuggling-In-Chennai
+  Manual: 'drug smuggling' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Passenger arrested after he opens emergency exit on taxiing flight at Chennai airport
+  URL: https://www.tribuneindia.com/news/india/passenger-arrested-after-he-opens-emergency-exit-on-taxiing-flight-at-chennai-airport/
+  Manual: 'security_violation' | Gemini: 'opening emergency exit on taxiing flight'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: Explosion At Firecracker Factory In Sivakasi: At Least 8 Killed, 12 Injured
+  URL: https://www.oneindia.com/chennai/explosion-at-firecracker-factory-in-sivakasi-at-least-8-killed-12-injured-3820461.html
+  Manual: '' | Gemini: 'Explosion'
+  Category: Gemini populated (manual blank)
+  Likely cause: Model extracted a value where manual adjudication left it blank.
+  Recommended correction: Tighten `incident_type` exclusion/null rules.
+- Title: Chennai chain snatching accused killed in police firing: Commissioner claims self-defence
+  URL: https://www.mangalorean.com/chennai-chain-snatching-accused-killed-in-police-firing-commissioner-claims-self-defence/
+  Manual: 'chain snatching' | Gemini: 'police firing'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+- Title: 'എസ്.ഐ' യെ കണ്ട് പൊലീസുകാര്‍ സല്യൂട്ടടിച്ചു; തിരിച്ചുള്ള പ്രതികരണത്തില്‍ സംശയം; ഒടുവില്‍ ട്വിസ്റ്റ്
+  URL: https://www.manoramanews.com/crime/kuttapathram/2025/08/03/fake-si-nabbed-on-chennai-guruvayoor-train-by-alappuzha-railway-police.html
+  Manual: 'impersonation' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: சென்னை மாநகராட்சி கவுன்சிலர் தி.மு.க-வில் இருந்து தற்காலிக நீக்கம்
+  URL: https://www.dinamani.com/tamilnadu/2024/Oct/06/dmk-suspends-chennai-corporation-councillor-over-extortion-charges
+  Manual: 'extortion' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_type`.
+- Title: Neighbour rescues elderly woman from robber in Chennai; domestic help arrested
+  URL: https://www.thehindu.com/news/cities/chennai/neighbour-rescues-elderly-woman-from-robber-in-chennai-domestic-help-arrested/article69625212.ece
+  Manual: 'attempted robbery with assault' | Gemini: 'attempted murder and robbery'
+  Category: Incorrect non-blank prediction
+  Likely cause: Open-ended phrasing / non-English script / taxonomy mismatch.
+  Recommended correction: Enforce English-normalized incident_type or post-process synonyms.
+
+4. LOCALITY ERRORS
+------------------------------------------------------------
+Count: 22
+
+- Title: Hydroponic ganja valued at Rs 23.5 crore seized at Chennai airport, 3 held
+  URL: https://www.ibtimes.co.in/hydroponic-ganja-valued-rs-23-5-crore-seized-chennai-airport-3-held-878786
+  Manual: 'Chennai Airport' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: സ്ത്രീയുടെ ശരീരഭാഗങ്ങള്‍ തമിഴ്നാട് എക്സ്പ്രസിലും വീട്ടിലെ ബിരിയാണി ചെമ്പിലും; അന്വേഷണം തമിഴ്‌നാട്ടിലേക്ക്
+  URL: https://www.manoramanews.com/india/states/2026/08/23/hayatunnisa-murder-case-tamil-nadu-express-chennai-investigation.html
+  Manual: 'Guduvanchery' | Gemini: 'Gooduvanchery'
+  Category: Incorrect non-blank prediction
+  Likely cause: Non-English script, arrest-vs-incident location, or granularity difference.
+  Recommended correction: Require English transliteration and incident-location-only extraction.
+- Title: Tiruvallur police crack down on multi-State synthetic drug cartel; three foreigners held
+  URL: https://www.thehindu.com/news/cities/chennai/tiruvallur-police-crack-down-on-multi-state-synthetic-drug-cartel-three-foreigners-held/article70253119.ece
+  Manual: 'Manavalanagar' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Salem businessman loses ₹2.22 crore; man from Kerala held for online trading investment scam
+  URL: https://www.thehindu.com/news/cities/chennai/salem-businessman-loses-222-crore-man-from-kerala-held-for-online-trading-investment-scam/article68875993.ece
+  Manual: 'salem' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Sub-inspector, head constable suspended after arrest in bribery case
+  URL: https://www.thehindu.com/news/cities/chennai/sub-inspector-head-constable-suspended-after-arrest-in-bribery-case/article69242030.ece
+  Manual: 'Anna Nagar' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: DRI Foils Massive Chinese Firecracker Smuggling Bids at Chennai Port
+  URL: https://theindianawaaz.com/dri-foils-massive-chinese-firecracker-smuggling-bids-at-chennai-port/
+  Manual: 'Chennai Port' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Pregnant woman killed, husband injured as car hits two-wheeler near Maduranthakam
+  URL: https://www.thehindu.com/news/cities/chennai/pregnant-woman-killed-husband-injured-as-car-hits-two-wheeler-near-maduranthakam/article70715127.ece
+  Manual: 'Maduranthakam' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: சென்னை: காவல் நிலையத்தில் விலை உயர்ந்த பைக்குகள் மாயம்... மூன்று காவலர்கள் சஸ்பெண்ட்!
+  URL: https://www.vikatan.com/crime/three-police-man-suspended-in-bike-theft-case-in-chennai
+  Manual: 'Virugambakkam' | Gemini: 'விருகம்பாக்கம்'
+  Category: Incorrect non-blank prediction
+  Likely cause: Non-English script, arrest-vs-incident location, or granularity difference.
+  Recommended correction: Require English transliteration and incident-location-only extraction.
+- Title: डॉक्टर बना दरिंदा, 4 महीने तक घर में छिपाया गर्लफ्रेंड और उसके पिता का शव, सड़न रोकने के लिए छिड़का केमिकल
+  URL: https://navbharattimes.indiatimes.com/state/tamil-nadu/chennai/tamil-nadu-homeopath-doctor-kills-his-girl-friend-after-her-father-death-hide-dead-body-for-4-months-in-flat/articleshow/117764410.cms
+  Manual: 'Thirumullaivoyal' | Gemini: 'थिरुमुल्लाइवॉयल'
+  Category: Incorrect non-blank prediction
+  Likely cause: Non-English script, arrest-vs-incident location, or granularity difference.
+  Recommended correction: Require English transliteration and incident-location-only extraction.
+- Title: சென்னை விமான நிலையத்தில் ரூ.1.5 கோடி மதிப்பிலான உயர்ரக கஞ்சா பறிமுதல் - ஒருவர் கைது
+  URL: https://www.dailythanthi.com:443/news/tamilnadu/high-grade-cannabis-worth-rs-15-crore-seized-at-chennai-airport-one-arrested-1186652
+  Manual: 'Chennai Airport' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Mechanic, two juveniles held in motorcycle theft case in Kolathur
+  URL: https://www.thehindu.com/news/cities/chennai/mechanic-two-juveniles-held-in-motorcycle-theft-case-in-kolathur/article70656767.ece
+  Manual: 'Anjugam Nagar Third Cross Street' | Gemini: 'Kolathur'
+  Category: Incorrect non-blank prediction
+  Likely cause: Non-English script, arrest-vs-incident location, or granularity difference.
+  Recommended correction: Require English transliteration and incident-location-only extraction.
+- Title: പാതിരാ കുര്‍ബാന കഴിഞ്ഞ് മടങ്ങുമ്പോള്‍ നേരിട്ടത് കൊടിയ പീഡനം; വിദ്യാര്‍ഥിനി പോയത് സീനിയര്‍ക്കൊപ്പം
+  URL: https://www.manoramanews.com/crime/kuttapathram/2024/12/25/student-sexually-assaulted-in-chennai.html
+  Manual: 'Anna University' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: തായ്‌ലന്‍ഡില്‍ നിന്നും 2 വിമാനങ്ങളില്‍ 23കോടിയുടെ കഞ്ചാവ് കടത്തി; ആറ് മലയാളികള്‍ പിടിയില്‍
+  URL: https://www.manoramanews.com/crime/kuttapathram/2026/02/07/thailand-cannabis-smuggling-chennai-malayalam-smugglers-arrested-thailand.html
+  Manual: 'Chennai International Airport' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: ஹரியானா டூ சென்னை... ட்ரிப் அடித்துத் நகை திருடிய கும்பல்.. தட்டி தூக்கி மாவு கட்டு போட்ட போலீஸ்
+  URL: https://kumudam.com/Haryana-thieves-arrested-in-chennai-after-chain-snatching-near-otteri
+  Manual: 'Otteri and Periamet' | Gemini: 'ஓட்டேரி'
+  Category: Incorrect non-blank prediction
+  Likely cause: Non-English script, arrest-vs-incident location, or granularity difference.
+  Recommended correction: Require English transliteration and incident-location-only extraction.
+- Title: ஆம்ஸ்ட்ராங் படுகொலை: 8 பேர் சரண்... ஆற்காடு சுரேஷ் கொலைக்கு பழிக்குப் பழி கொலையா?!
+  URL: https://www.vikatan.com/government-and-politics/bsp-leader-murder-case-8-surrender-in-chennai
+  Manual: 'Perambur' | Gemini: 'பெரம்பூரில்'
+  Category: Incorrect non-blank prediction
+  Likely cause: Non-English script, arrest-vs-incident location, or granularity difference.
+  Recommended correction: Require English transliteration and incident-location-only extraction.
+- Title: Tamil Nadu Health Minister meets medical association members following stabbing incident in Chennai
+  URL: https://www.bignewsnetwork.com/news/274760789/tamil-nadu-health-minister-meets-medical-association-members-following-stabbing-incident-in-chennai
+  Manual: 'Guindy' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Chennai Customs Foils Major Gold Smuggling Attempt
+  URL: https://www.rediff.com/news/report/two-women-held-at-chennai-airport-for-gold-smuggling/20261210.htm
+  Manual: 'Chennai Airport' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Cybercriminals siphon off ₹22.30 crore from Tamil Nadu Rural Development Directorate account
+  URL: https://www.thehindu.com/news/cities/chennai/cybercriminals-siphon-off-2230-crore-from-tamil-nadu-rural-development-directorate-account/article71686118.ece
+  Manual: 'CIT Nagar' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Five Arrested For Drug Smuggling In Chennai
+  URL: https://menafn.com/1108738199/Five-Arrested-For-Drug-Smuggling-In-Chennai
+  Manual: 'Koyambedu' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: Chennai chain snatching accused killed in police firing: Commissioner claims self-defence
+  URL: https://www.mangalorean.com/chennai-chain-snatching-accused-killed-in-police-firing-commissioner-claims-self-defence/
+  Manual: 'Taramani' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: 'എസ്.ഐ' യെ കണ്ട് പൊലീസുകാര്‍ സല്യൂട്ടടിച്ചു; തിരിച്ചുള്ള പ്രതികരണത്തില്‍ സംശയം; ഒടുവില്‍ ട്വിസ്റ്റ്
+  URL: https://www.manoramanews.com/crime/kuttapathram/2025/08/03/fake-si-nabbed-on-chennai-guruvayoor-train-by-alappuzha-railway-police.html
+  Manual: 'Chennai Egmore–Guruvayur Train' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+- Title: சென்னை மாநகராட்சி கவுன்சிலர் தி.மு.க-வில் இருந்து தற்காலிக நீக்கம்
+  URL: https://www.dinamani.com/tamilnadu/2024/Oct/06/dmk-suspends-chennai-corporation-councillor-over-extortion-charges
+  Manual: 'Maduravoyal North' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `locality`.
+
+5. INCIDENT-DATE ERRORS
+------------------------------------------------------------
+Count: 7
+
+- Title: Kopri Police Recover ₹47 Lakh In ₹85-Lakh 'Digital Arrest' Scam; Three Arrested In Chennai
+  URL: https://www.freepressjournal.in/mumbai/kopri-police-recover-47-lakh-in-85-lakh-digital-arrest-scam-three-arrested-in-chennai
+  Manual: '' | Gemini: '2026-09-22'
+  Category: Gemini populated (manual blank)
+  Likely cause: Model extracted a value where manual adjudication left it blank.
+  Recommended correction: Tighten `incident_date` exclusion/null rules.
+- Title: സ്ത്രീയുടെ ശരീരഭാഗങ്ങള്‍ തമിഴ്നാട് എക്സ്പ്രസിലും വീട്ടിലെ ബിരിയാണി ചെമ്പിലും; അന്വേഷണം തമിഴ്‌നാട്ടിലേക്ക്
+  URL: https://www.manoramanews.com/india/states/2026/08/23/hayatunnisa-murder-case-tamil-nadu-express-chennai-investigation.html
+  Manual: '2026-08-05' | Gemini: '2024-08-05'
+  Category: Incorrect non-blank prediction
+  Likely cause: Relative date or article date confusion.
+  Recommended correction: Add explicit relative-date resolution examples.
+- Title: Tiruvallur police crack down on multi-State synthetic drug cartel; three foreigners held
+  URL: https://www.thehindu.com/news/cities/chennai/tiruvallur-police-crack-down-on-multi-state-synthetic-drug-cartel-three-foreigners-held/article70253119.ece
+  Manual: '2025-10-14' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_date`.
+- Title: Sub-inspector, head constable suspended after arrest in bribery case
+  URL: https://www.thehindu.com/news/cities/chennai/sub-inspector-head-constable-suspended-after-arrest-in-bribery-case/article69242030.ece
+  Manual: '2025-02-19' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_date`.
+- Title: Gangster shot dead in Chennai; 10kg drugs, sickle seized from car
+  URL: https://www.hindustantimes.com/india-news/gangster-shot-dead-in-chennai-10kg-drugs-sickle-seized-from-car-101726688098306.html
+  Manual: '2024-09-18' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_date`.
+- Title: Chennai Customs arrest man for smuggling over 400 baby iguanas
+  URL: https://www.thehindu.com/news/cities/chennai/chennai-customs-arrest-man-for-smuggling-over-400-baby-iguanas/article68381121.ece
+  Manual: '2024-07-05' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_date`.
+- Title: When a cyber-porn case shocked Chennai at the turn of the century
+  URL: https://www.thehindu.com/news/cities/chennai/when-a-cyber-porn-case-shocked-chennai-at-the-turn-of-the-century/article68592606.ece
+  Manual: '2001-12-22' | Gemini: ''
+  Category: Gemini blank (manual populated)
+  Likely cause: Model abstained or returned null due to strict prompt rules.
+  Recommended correction: Provide clearer extraction cues for `incident_date`.
+
+6. EVIDENCE VALIDATION FAILURES
+------------------------------------------------------------
+Count: 2
+
+- URL: https://www.newsx.com/india/nine-workers-killed-several-injured-in-chennai-power-station-construction-accident-84982/
+  Error: ValueError: incident_type_evidence is not an exact quotation from the article: 'construction accident'
+  Category: Span-grounding validation failure
+  Likely cause: Minor case/punctuation mismatch in quoted evidence.
+  Recommended correction: Normalize case/punctuation or retry with span-correction prompt.
+- URL: https://www.gulte.com/trends/325010/burning-issue-chennai-doctor-stabbed-7-times
+  Error: ValueError: is_incident_evidence is not an exact quotation from the article: 'an oncologist named J Balaji has sustained severe injuries after being stabbed 7 times.'
+  Category: Span-grounding validation failure
+  Likely cause: Minor case/punctuation mismatch in quoted evidence.
+  Recommended correction: Normalize case/punctuation or retry with span-correction prompt.
+
+7. OVERLAPPING ERRORS (MULTIPLE FIELDS PER ARTICLE)
+------------------------------------------------------------
+Articles with >1 error: 30
+- Hydroponic ganja valued at Rs 23.5 crore seized at Chennai airport, 3 held (https://www.ibtimes.co.in/hydroponic-ganja-valued-rs-23-5-crore-seized-chennai-airport-3-held-878786)
+  Fields: is_incident, in_chennai, incident_type, locality
+- 'Moved Business To Bangalore Instead Of Fighting': Bizman Claims To Have Paid ₹47,000 Bribe To Chennai Customs Amid Wintrack's Allegations (https://www.freepressjournal.in/india/moved-business-to-bangalore-instead-of-fighting-bizman-claims-to-have-paid-47000-bribe-to-chennai-customs-amid-wintracks-allegations)
+  Fields: in_chennai, incident_type
+- Kopri Police Recover ₹47 Lakh In ₹85-Lakh 'Digital Arrest' Scam; Three Arrested In Chennai (https://www.freepressjournal.in/mumbai/kopri-police-recover-47-lakh-in-85-lakh-digital-arrest-scam-three-arrested-in-chennai)
+  Fields: incident_type, incident_date
+- സ്ത്രീയുടെ ശരീരഭാഗങ്ങള്‍ തമിഴ്നാട് എക്സ്പ്രസിലും വീട്ടിലെ ബിരിയാണി ചെമ്പിലും; അന്വേഷണം തമിഴ്‌നാട്ടിലേക്ക് (https://www.manoramanews.com/india/states/2026/08/23/hayatunnisa-murder-case-tamil-nadu-express-chennai-investigation.html)
+  Fields: locality, incident_date
+- Tiruvallur police crack down on multi-State synthetic drug cartel; three foreigners held (https://www.thehindu.com/news/cities/chennai/tiruvallur-police-crack-down-on-multi-state-synthetic-drug-cartel-three-foreigners-held/article70253119.ece)
+  Fields: is_incident, in_chennai, incident_type, locality, incident_date
+- Salem businessman loses ₹2.22 crore; man from Kerala held for online trading investment scam (https://www.thehindu.com/news/cities/chennai/salem-businessman-loses-222-crore-man-from-kerala-held-for-online-trading-investment-scam/article68875993.ece)
+  Fields: incident_type, locality
+- Sub-inspector, head constable suspended after arrest in bribery case (https://www.thehindu.com/news/cities/chennai/sub-inspector-head-constable-suspended-after-arrest-in-bribery-case/article69242030.ece)
+  Fields: in_chennai, incident_type, locality, incident_date
+- DRI Foils Massive Chinese Firecracker Smuggling Bids at Chennai Port (https://theindianawaaz.com/dri-foils-massive-chinese-firecracker-smuggling-bids-at-chennai-port/)
+  Fields: in_chennai, incident_type, locality
+- Pregnant woman killed, husband injured as car hits two-wheeler near Maduranthakam (https://www.thehindu.com/news/cities/chennai/pregnant-woman-killed-husband-injured-as-car-hits-two-wheeler-near-maduranthakam/article70715127.ece)
+  Fields: incident_type, locality
+- சென்னை: காவல் நிலையத்தில் விலை உயர்ந்த பைக்குகள் மாயம்... மூன்று காவலர்கள் சஸ்பெண்ட்! (https://www.vikatan.com/crime/three-police-man-suspended-in-bike-theft-case-in-chennai)
+  Fields: incident_type, locality
+- Chennai Customs arrest man for smuggling over 400 baby iguanas (https://www.thehindu.com/news/cities/chennai/chennai-customs-arrest-man-for-smuggling-over-400-baby-iguanas/article68381121.ece)
+  Fields: in_chennai, incident_type, incident_date
+- डॉक्टर बना दरिंदा, 4 महीने तक घर में छिपाया गर्लफ्रेंड और उसके पिता का शव, सड़न रोकने के लिए छिड़का केमिकल (https://navbharattimes.indiatimes.com/state/tamil-nadu/chennai/tamil-nadu-homeopath-doctor-kills-his-girl-friend-after-her-father-death-hide-dead-body-for-4-months-in-flat/articleshow/117764410.cms)
+  Fields: incident_type, locality
+- சென்னை விமான நிலையத்தில் ரூ.1.5 கோடி மதிப்பிலான உயர்ரக கஞ்சா பறிமுதல் - ஒருவர் கைது (https://www.dailythanthi.com:443/news/tamilnadu/high-grade-cannabis-worth-rs-15-crore-seized-at-chennai-airport-one-arrested-1186652)
+  Fields: in_chennai, incident_type, locality
+- Mechanic, two juveniles held in motorcycle theft case in Kolathur (https://www.thehindu.com/news/cities/chennai/mechanic-two-juveniles-held-in-motorcycle-theft-case-in-kolathur/article70656767.ece)
+  Fields: incident_type, locality
+- പാതിരാ കുര്‍ബാന കഴിഞ്ഞ് മടങ്ങുമ്പോള്‍ നേരിട്ടത് കൊടിയ പീഡനം; വിദ്യാര്‍ഥിനി പോയത് സീനിയര്‍ക്കൊപ്പം (https://www.manoramanews.com/crime/kuttapathram/2024/12/25/student-sexually-assaulted-in-chennai.html)
+  Fields: incident_type, locality
+- തായ്‌ലന്‍ഡില്‍ നിന്നും 2 വിമാനങ്ങളില്‍ 23കോടിയുടെ കഞ്ചാവ് കടത്തി; ആറ് മലയാളികള്‍ പിടിയില്‍ (https://www.manoramanews.com/crime/kuttapathram/2026/02/07/thailand-cannabis-smuggling-chennai-malayalam-smugglers-arrested-thailand.html)
+  Fields: in_chennai, incident_type, locality
+- ஹரியானா டூ சென்னை... ட்ரிப் அடித்துத் நகை திருடிய கும்பல்.. தட்டி தூக்கி மாவு கட்டு போட்ட போலீஸ் (https://kumudam.com/Haryana-thieves-arrested-in-chennai-after-chain-snatching-near-otteri)
+  Fields: incident_type, locality
+- कर्नाटक में तीन तमिलों की गोली मारकर हत्या किए जाने पर स्टालिन ने CM थलपति विजय को घेरा, जानें पूरा मामला (https://navbharattimes.indiatimes.com/state/tamil-nadu/chennai/three-tamils-shot-dead-by-the-karnataka-forest-department-stalin-condemns-killing-urges-tamil-nadu-vijay-govt-to-register-strong-condemnation/articleshow/133275364.cms)
+  Fields: is_incident, incident_type
+- ஆம்ஸ்ட்ராங் படுகொலை: 8 பேர் சரண்... ஆற்காடு சுரேஷ் கொலைக்கு பழிக்குப் பழி கொலையா?! (https://www.vikatan.com/government-and-politics/bsp-leader-murder-case-8-surrender-in-chennai)
+  Fields: incident_type, locality
+- Tamil Nadu Health Minister meets medical association members following stabbing incident in Chennai (https://www.bignewsnetwork.com/news/274760789/tamil-nadu-health-minister-meets-medical-association-members-following-stabbing-incident-in-chennai)
+  Fields: incident_type, locality
+- Chennai Customs Foils Major Gold Smuggling Attempt (https://www.rediff.com/news/report/two-women-held-at-chennai-airport-for-gold-smuggling/20261210.htm)
+  Fields: in_chennai, incident_type, locality
+- 4.03 kg of Cannabis seized at Chennai airport, Malaysian national held (https://newstodaynet.com/2026/08/10/4-03-kg-of-cannabis-seized-at-chennai-airport-malaysian-national-held/)
+  Fields: in_chennai, incident_type
+- Cybercriminals siphon off ₹22.30 crore from Tamil Nadu Rural Development Directorate account (https://www.thehindu.com/news/cities/chennai/cybercriminals-siphon-off-2230-crore-from-tamil-nadu-rural-development-directorate-account/article71686118.ece)
+  Fields: in_chennai, incident_type, locality
+- When a cyber-porn case shocked Chennai at the turn of the century (https://www.thehindu.com/news/cities/chennai/when-a-cyber-porn-case-shocked-chennai-at-the-turn-of-the-century/article68592606.ece)
+  Fields: is_incident, incident_type, incident_date
+- Five Arrested For Drug Smuggling In Chennai (https://menafn.com/1108738199/Five-Arrested-For-Drug-Smuggling-In-Chennai)
+  Fields: is_incident, in_chennai, incident_type, locality
+- Passenger arrested after he opens emergency exit on taxiing flight at Chennai airport (https://www.tribuneindia.com/news/india/passenger-arrested-after-he-opens-emergency-exit-on-taxiing-flight-at-chennai-airport/)
+  Fields: in_chennai, incident_type
+- Explosion At Firecracker Factory In Sivakasi: At Least 8 Killed, 12 Injured (https://www.oneindia.com/chennai/explosion-at-firecracker-factory-in-sivakasi-at-least-8-killed-12-injured-3820461.html)
+  Fields: is_incident, incident_type
+- Chennai chain snatching accused killed in police firing: Commissioner claims self-defence (https://www.mangalorean.com/chennai-chain-snatching-accused-killed-in-police-firing-commissioner-claims-self-defence/)
+  Fields: incident_type, locality
+- 'എസ്.ഐ' യെ കണ്ട് പൊലീസുകാര്‍ സല്യൂട്ടടിച്ചു; തിരിച്ചുള്ള പ്രതികരണത്തില്‍ സംശയം; ഒടുവില്‍ ട്വിസ്റ്റ് (https://www.manoramanews.com/crime/kuttapathram/2025/08/03/fake-si-nabbed-on-chennai-guruvayoor-train-by-alappuzha-railway-police.html)
+  Fields: in_chennai, incident_type, locality
+- சென்னை மாநகராட்சி கவுன்சிலர் தி.மு.க-வில் இருந்து தற்காலிக நீக்கம் (https://www.dinamani.com/tamilnadu/2024/Oct/06/dmk-suspends-chennai-corporation-councillor-over-extortion-charges)
+  Fields: in_chennai, incident_type, locality

@@ -1,0 +1,49 @@
+GEMINI PREDICTION EVALUATION — V4 - adjucated
+=============================================
+Manual annotation URLs: 50
+Latest prediction URLs: 48
+Matched URLs evaluated: 48
+Missing predictions: 0
+Extra predictions: 0
+
+FIELD METRICS
+=============================================
+
+is_incident
+  Exact matches (all rows): 42/48 (87.5%)
+  Manual nonblank values: 48
+  Exact matches among manual nonblank values: 42/48 (87.5%)
+  Manual value present, Gemini missing: 0
+  Manual blank, Gemini supplied a value: 0
+
+in_chennai
+  Exact matches (all rows): 26/48 (54.2%)
+  Manual nonblank values: 48
+  Exact matches among manual nonblank values: 26/48 (54.2%)
+  Manual value present, Gemini missing: 0
+  Manual blank, Gemini supplied a value: 0
+
+incident_type
+  Exact matches (all rows): 15/48 (31.2%)
+  Manual nonblank values: 35
+  Exact matches among manual nonblank values: 5/35 (14.3%)
+  Manual value present, Gemini missing: 13
+  Manual blank, Gemini supplied a value: 3
+
+locality
+  Exact matches (all rows): 26/48 (54.2%)
+  Manual nonblank values: 28
+  Exact matches among manual nonblank values: 6/28 (21.4%)
+  Manual value present, Gemini missing: 16
+  Manual blank, Gemini supplied a value: 0
+
+incident_date
+  Exact matches (all rows): 41/48 (85.4%)
+  Manual nonblank values: 15
+  Exact matches among manual nonblank values: 9/15 (60.0%)
+  Manual value present, Gemini missing: 5
+  Manual blank, Gemini supplied a value: 1
+
+Note: Exact matching is case-insensitive and ignores leading, trailing, and repeated whitespace.
+Crime type and locality equivalence may require manual review.
+These 50 articles are a preliminary benchmark, not a representative accuracy estimate.

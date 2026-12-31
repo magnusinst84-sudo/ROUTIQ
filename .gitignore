@@ -15,4 +15,15 @@ dist
 data/*.graphml
 data/*.gpkg
 # raw scraped articles stay local
-data/news/
+data/news/*
+!data/news/labels/
+data/news/labels/*
+!data/news/labels/labels_done.csv
+!data/news/labels/labels_adjudicated_v*.csv
+!data/news/labels/adjudication_decisions_v*.csv
+!data/news/labels/evaluation_gemini_v4_v5_final_comparison.csv
+!data/news/labels/evaluation_gemini_v4_v5_final_summary.txt
+!data/news/labels/gemini_v4_detailed_error_review.txt
+!data/news/labels/gemini_v4_improvement_plan.txt
+
+data/route.html

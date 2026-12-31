@@ -8,3 +8,9 @@ apikeys.md
 cache/ 
 node_modules
 dist 
+# keep the permanent edge ID mapping
+!data/edge_ids.csv
+
+# large generated graph files
+data/*.graphml
+data/*.gpkg

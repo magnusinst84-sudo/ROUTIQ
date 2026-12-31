@@ -14,3 +14,5 @@ dist
 # large generated graph files
 data/*.graphml
 data/*.gpkg
+# raw scraped articles stay local
+data/news/

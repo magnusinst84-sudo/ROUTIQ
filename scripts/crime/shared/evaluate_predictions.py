@@ -6,16 +6,16 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 
 MANUAL_PATH = ROOT / "data/news/labels/labels_adjudicated_v5.csv"
 PREDICTIONS_PATH = (
-    ROOT / "data/news/labels/"
+    ROOT / "data/news/models/gemini/"
     "predictions_gemini_3_5_flash_lite_v4.jsonl"
 )
 
-OUTPUT_CSV = ROOT / "data/news/labels/evaluation_gemini_v4_v5_final_comparison.csv"
-OUTPUT_SUMMARY = ROOT / "data/news/labels/evaluation_gemini_v4_v5_final_summary.txt"
+OUTPUT_CSV = ROOT / "data/news/models/gemini/evaluation_gemini_v4_v5_final_comparison.csv"
+OUTPUT_SUMMARY = ROOT / "data/news/models/gemini/evaluation_gemini_v4_v5_final_summary.txt"
 
 FIELD_PAIRS = [
     ("is_incident", "is_incident"),

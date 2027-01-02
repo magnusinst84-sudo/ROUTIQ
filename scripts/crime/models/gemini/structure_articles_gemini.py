@@ -8,16 +8,18 @@ from pathlib import Path
 from typing import Literal
 import unicodedata
 import csv
+import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from pydantic import BaseModel
 
+ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "scripts/crime/shared"))
+from extraction_schema import ArticleExtraction, normalize_for_comparison
 
-ROOT = Path(__file__).resolve().parents[3]
 INPUT_PATH = ROOT / "data/news/labels/labels.csv"
 OUTPUT_PATH = (
-    ROOT / "data/news/labels/predictions_gemini_3_5_flash_lite_v4.jsonl"
+    ROOT / "data/news/models/gemini/predictions_gemini_3_5_flash_lite_v4.jsonl"
 )
 
 MODEL = "gemini-3.5-flash-lite"
